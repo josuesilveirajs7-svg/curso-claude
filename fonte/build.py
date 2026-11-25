@@ -110,6 +110,30 @@ def parse(path, prompts):
     close_aula()
     return tr
 
+def parse_proj(path):
+    P = {}; cur = None; mode = None; buf = []
+    for ln in path.read_text(encoding='utf-8').split('\n'):
+        if mode in ('pr', 'code'):
+            if (mode == 'pr' and ln.startswith('<<<')) or (mode == 'code' and ln.startswith('```')):
+                cur['items'][-1]['p'] = '\n'.join(buf); mode = None; buf = []
+            else: buf.append(ln)
+            continue
+        if ln.startswith('@proj '):
+            pid = ln[6:].strip(); P[pid] = []; steps = P[pid]
+        elif ln.startswith('# '):
+            cur = {'t': ln[2:].strip(), 'items': []}; steps.append(cur)
+        elif ln.startswith('? '):
+            fid, lab, ph = ln[2:].split('|'); cur['items'].append({'k': 'f', 'id': fid, 'l': lab, 'ph': ph})
+        elif ln.startswith('>>>'):
+            cur['items'].append({'k': 'pr', 't': ln[3:].strip()}); mode = 'pr'
+        elif ln.startswith('```'):
+            cur['items'].append({'k': 'code'}); mode = 'code'
+        elif ln.startswith('[ ] '):
+            cur['items'].append({'k': 'ck', 'h': inline(ln[4:])})
+        elif ln.strip():
+            cur['items'].append({'k': 'p', 'h': inline(ln)})
+    return P
+
 prompts = []
 data = [parse(BASE / f't{n}.txt', prompts) for n in (1, 2, 3)]
 glos = {}
@@ -122,7 +146,11 @@ if missing: sys.exit(f'Glossário sem: {missing}')
 n = sum(len(m['aulas']) for t in data for v in t['niveis'] for m in v['mods'])
 print('aulas', n, 'prompts', len(prompts), 'termos', len(glos))
 
-payload = json.dumps({'trilhas': data, 'glos': glos, 'prompts': prompts}, ensure_ascii=False).replace('</', '<\\/')
+proj = parse_proj(BASE / 'projetos.txt')
+levels = {v['id'] for t in data for v in t['niveis']}
+if set(proj) != levels: sys.exit(f'Projetos faltando: {levels - set(proj)}')
+print('projetos', len(proj), 'passos', sum(len(v) for v in proj.values()))
+payload = json.dumps({'trilhas': data, 'glos': glos, 'prompts': prompts, 'proj': proj}, ensure_ascii=False).replace('</', '<\\/')
 tpl = (BASE / 'template.html').read_text(encoding='utf-8')
 for variant, head, out in (
     ('pwa', '<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">', BASE.parent / 'index.html'),):

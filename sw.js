@@ -1,6 +1,6 @@
 // Guarda o curso no aparelho para funcionar sem internet.
 // Ao atualizar o conteúdo, troque a versão abaixo para o app baixar a nova.
-const CACHE = 'mestre-claude-v1';
+const CACHE = 'mestre-claude-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {

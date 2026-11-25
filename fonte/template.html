@@ -124,6 +124,16 @@ nav a.l .ck{flex:none;width:16px;color:var(--soft)}nav a.l.done .ck{color:var(--
 .list a .ck{color:var(--soft);flex:none;width:18px}.list a.done .ck{color:var(--mag)}
 .links a{display:block;padding:8px 0}
 .lvl{margin:26px 0 8px;font-size:14px;font-weight:800;color:var(--soft)}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;margin:30px 0}
+.sn{width:40px;height:40px;border-radius:50%;background:var(--c,var(--mag));color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+.sb h3{margin:6px 0 8px}
+.fl{display:block;margin:14px 0}.fl span{display:block;font-weight:700;font-size:15.5px;margin-bottom:6px}
+.fl textarea{width:100%;font:16px/1.5 Overpass,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);resize:vertical;min-height:48px}
+.fl textarea:focus{border-color:var(--c,var(--mag));outline:none}
+.ckl{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}.ckl input{width:22px;height:22px;margin-top:2px;accent-color:var(--c,var(--mag));flex:none}
+.pp{position:sticky;top:58px;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}.pp b{font-size:14px;color:var(--soft)}
+#resumo{max-height:320px;overflow:auto}
+@media(max-width:600px){.step{grid-template-columns:34px minmax(0,1fr);gap:10px}.sn{width:32px;height:32px;font-size:15px}}
 dl.glos dt{font-weight:800;margin-top:16px}dl.glos dd{margin:2px 0 0;color:var(--soft)}
 #pop{position:absolute;z-index:40;max-width:min(320px,90vw);background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:12px;font-size:15px;line-height:1.5;box-shadow:0 10px 30px #0004;display:none}
 #pop b{display:block;margin-bottom:2px}
@@ -283,10 +293,64 @@ function modulo(t, n, m) {
   ${m.links.map(l => `<a href="${esc(l.u)}" target="_blank" rel="noopener">${l.k === 'yt' ? '▶ Vídeos: buscar “' + esc(l.t) + '” no YouTube' : '↗ ' + esc(l.t)}</a>`).join('')}
   </div></div>${foot}`;
 }
+let PA = store.get('mc-proj', {});
+const projAns = id => PA[id] || (PA[id] = {});
+const projLabels = id => { const L = {}; D.proj[id].forEach(st => st.items.forEach(it => { if (it.k === 'f') L[it.id] = it.l; })); return L; };
+const fillTpl = (id, tpl) => { const a = projAns(id), L = projLabels(id);
+  return tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => (a[k] || '').trim() || '[' + (L[k] || k).toLowerCase() + ']'); };
+function projCount(id) {
+  let tot = 0, ok = 0; const a = projAns(id);
+  D.proj[id].forEach((st, si) => st.items.forEach((it, ii) => {
+    if (it.k === 'f') { tot++; if ((a[it.id] || '').trim()) ok++; }
+    if (it.k === 'ck') { tot++; if (a['ck' + si + '-' + ii]) ok++; }
+  }));
+  return [ok, tot];
+}
+function projResumo(id) {
+  const a = projAns(id), out = [];
+  D.proj[id].forEach(st => st.items.forEach(it => { if (it.k === 'f' && (a[it.id] || '').trim()) out.push(it.l + ':\n' + a[it.id].trim()); }));
+  return out.join('\n\n') || 'Preencha os passos acima para montar o resumo.';
+}
 function projeto(t, n) {
+  const id = n.id, a = projAns(id), [ok, tot] = projCount(id);
+  const steps = D.proj[id].map((st, si) => `<section class="step"><div class="sn">${si + 1}</div><div class="sb"><h3>${esc(st.t)}</h3>
+    ${st.items.map((it, ii) => it.k === 'p' ? `<p>${it.h}</p>`
+      : it.k === 'f' ? `<label class="fl"><span>${esc(it.l)}</span><textarea rows="2" data-f="${it.id}" placeholder="${esc(it.ph)}">${esc(a[it.id] || '')}</textarea></label>`
+      : it.k === 'ck' ? `<label class="ckl"><input type="checkbox" data-c="ck${si}-${ii}" ${a['ck' + si + '-' + ii] ? 'checked' : ''}><span>${it.h}</span></label>`
+      : it.k === 'code' ? `<div class="code"><button type="button" class="copy">Copiar</button><pre><code>${esc(it.p)}</code></pre></div>`
+      : `<div class="box prompt"><div class="bh"><span>✎ ${esc(it.t)}</span><button type="button" class="copy">Copiar</button></div><pre data-tpl="${si}-${ii}">${esc(fillTpl(id, it.p))}</pre></div>`
+    ).join('')}</div></section>`).join('');
   return `<div class="read" style="--c:${t.c}"><div class="crumb"><a href="#${t.id}">${esc(t.t)}</a>›<span>${esc(n.t)}</span></div>
-  <h1>Projeto do nível ${esc(n.t)}</h1><div class="ex"><b>★ Sua missão</b>${esc(n.proj)}</div>
+  <h1>Projeto do nível ${esc(n.t)}</h1><div class="obj"><b>Sua missão</b>${esc(n.proj)}</div>
+  <p>Vamos montar juntos, passo a passo. Suas respostas ficam salvas neste aparelho e entram sozinhas nos prompts, prontos para colar no Claude.</p>
+  <div class="pp"><b id="pc">${ok} de ${tot} itens feitos</b><div class="bar"><i id="pcb" style="width:${tot ? 100 * ok / tot : 0}%;background:${t.c}"></i></div></div>
+  ${steps}
+  <section class="step"><div class="sn">★</div><div class="sb"><h3>Resumo do seu projeto</h3>
+  <p>Tudo o que você respondeu, num lugar só. Cole numa conversa para pedir uma revisão final.</p>
+  <div class="box prompt"><div class="bh"><span>✎ Revisão do meu projeto</span><button type="button" class="copy">Copiar</button></div><pre id="resumo"></pre></div>
+  <button type="button" class="btn alt" id="clr">Apagar minhas respostas</button></div></section>
   <h3>Como avaliar o seu projeto</h3><ul><li>Resolve um problema real seu, não um exemplo inventado?</li><li>Você testou mais de uma vez e anotou o que mudou?</li><li>Outra pessoa conseguiria repetir só com as suas anotações?</li></ul></div>${foot}`;
+}
+function projBind(id) {
+  const M = $('#main'), a = projAns(id);
+  const tplOf = k => { const [si, ii] = k.split('-').map(Number); return D.proj[id][si].items[ii].p; };
+  const refresh = () => {
+    M.querySelectorAll('pre[data-tpl]').forEach(pre => pre.textContent = fillTpl(id, tplOf(pre.dataset.tpl)));
+    $('#resumo').textContent = 'Fiz o projeto do nível ' + D.trilhas.flatMap(t => t.niveis).find(n => n.id === id).t + ' da trilha "' + D.trilhas.find(t => id.startsWith(t.id)).t + '", do curso Mestre do Claude. Revise o que fiz, aponte o que pode melhorar e sugira um próximo passo.\n\n' + projResumo(id);
+    const [ok, tot] = projCount(id); $('#pc').textContent = `${ok} de ${tot} itens feitos`; $('#pcb').style.width = (tot ? 100 * ok / tot : 0) + '%';
+  };
+  const save = () => { store.set('mc-proj', PA); refresh(); };
+  M.querySelectorAll('textarea[data-f]').forEach(el => {
+    const grow = () => { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight + 2, 320) + 'px'; };
+    grow(); el.oninput = () => { a[el.dataset.f] = el.value; grow(); clearTimeout(save.h); save.h = setTimeout(save, 250); };
+  });
+  M.querySelectorAll('input[data-c]').forEach(el => el.onchange = () => { a[el.dataset.c] = el.checked; save(); });
+  const clr = $('#clr');
+  clr.onclick = () => {
+    if (!clr.dataset.sure) { clr.dataset.sure = 1; clr.textContent = 'Toque de novo para confirmar'; setTimeout(() => { delete clr.dataset.sure; clr.textContent = 'Apagar minhas respostas'; }, 3000); return; }
+    PA[id] = {}; store.set('mc-proj', PA); go(); toast('Respostas apagadas');
+  };
+  refresh();
 }
 function aula(r) {
   const {a, m, n, t, i} = r, p = A[i - 1], x = A[i + 1], on = done.has(a.id);
@@ -319,6 +383,7 @@ function go() {
   M.innerHTML = h; window.scrollTo(0, 0);
   document.body.classList.remove('nav'); hidePop(); markNav(id);
   if (id !== 'inicio') M.focus({preventScroll: true});
+  if (/-proj$/.test(id) && D.proj[id.slice(0, -5)]) projBind(id.slice(0, -5));
   const mk = $('#mk');
   if (mk) mk.onclick = () => {
     done.has(id) ? done.delete(id) : done.add(id); store.set('mc-done', [...done]);
