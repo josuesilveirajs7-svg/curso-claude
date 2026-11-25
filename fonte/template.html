@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#13242e">
+<title>Mestre do Claude</title>
+<!--HEAD-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:ital,wght@0,400;0,600;0,800;1,400&family=Overpass+Mono&display=swap">
+<style>
+/* VOICE: guia de campo calmo e prático, como um mapa de trilhas bem desenhado.
+   IDEA: um levantamento topográfico — cada trilha é uma rota com estações (níveis).
+   PICTURE: mapa com curvas de nível e três rotas coloridas até o cume.
+   COLOUR and TYPE: terra #fbfbf2, mar #bfe3ee, curva #a8551b, tinta #13242e, rota #d6127e; Overpass.
+   LAYOUT: sumário como legenda lateral; leitura em coluna única de até 720px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e4ede8);--soft:light-dark(#4d5f66,#a9bcc0);
+--sea:light-dark(#bfe3ee,#123544);--line:light-dark(#dfe0d2,#21384280);--card:light-dark(#ffffff,#112630);
+--brown:light-dark(#a8551b,#e0914f);--mag:light-dark(#d6127e,#ff5bb0);--teal:light-dark(#1f7a99,#6cc3e0);
+--side:light-dark(#f2f2e6,#0a161c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Overpass,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--teal)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code{font-family:"Overpass Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}
+
+/* abertura */
+#splash{position:fixed;inset:0;z-index:50;background:#0d1c24;color:#e4ede8;display:grid;place-items:center;text-align:center;cursor:pointer;transition:opacity .5s}
+#splash.out{opacity:0;pointer-events:none}
+#splash h1{font-size:clamp(30px,7vw,48px);line-height:1.05;margin:18px 0 6px;font-weight:800}
+#splash p{margin:0;color:#a9bcc0}
+#splash small{display:block;margin-top:34px;color:#7f9499;font-size:14px}
+.draw{stroke-dasharray:400;stroke-dashoffset:400;animation:draw 1.8s ease forwards}
+.pop{opacity:0;animation:pop .5s 1.5s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes pop{to{opacity:1}}
+
+/* estrutura */
+header{position:sticky;top:0;z-index:20;height:58px;display:flex;align-items:center;gap:10px;padding:0 max(2vw,10px);background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font-weight:800;font-size:18px;margin-right:auto}
+.ib{width:44px;height:44px;border:0;background:none;border-radius:10px;display:grid;place-items:center;cursor:pointer}
+.ib:hover{background:var(--line)}
+#menu{display:none}
+.wrap{display:grid;grid-template-columns:310px minmax(0,1fr)}
+aside{position:sticky;top:58px;height:calc(100vh - 58px);overflow-y:auto;background:var(--side);border-right:1px solid var(--line);padding:16px 14px 40px;font-size:15px}
+main{padding:clamp(20px,4vw,48px) max(5vw,16px) 40px;min-height:calc(100vh - 58px)}
+.read{max-width:720px;margin:0 auto}
+@media(max-width:900px){#menu{display:grid}.wrap{display:block}
+aside{position:fixed;left:0;top:58px;bottom:0;width:min(88vw,340px);z-index:30;transform:translateX(-102%);transition:transform .25s;box-shadow:0 0 40px #0005}
+body.nav aside{transform:none}body.nav #veil{display:block}}
+#veil{display:none;position:fixed;inset:58px 0 0;background:#0006;z-index:25}
+
+/* barra lateral */
+.prog{margin:0 0 14px}.prog b{font-size:13px;color:var(--soft);font-weight:600}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--mag);border-radius:9px;transition:width .4s}
+#q{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:16px Overpass,sans-serif;background:var(--card);color:var(--ink);margin-bottom:12px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.quick a{font-size:14px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:8px 12px}
+nav details{margin:2px 0}nav summary{cursor:pointer;list-style:none;padding:7px 6px;border-radius:8px;font-weight:600}
+nav summary::-webkit-details-marker{display:none}
+nav summary::before{content:"▸";display:inline-block;width:1em;transition:transform .2s;color:var(--soft)}
+nav details[open]>summary::before{transform:rotate(90deg)}
+nav summary:hover{background:var(--line)}
+nav .tr>summary{font-weight:800}
+nav .nv{margin-left:12px}nav .md{margin-left:12px}nav .md>summary{font-weight:600;font-size:14.5px}
+nav a.l{display:flex;gap:8px;padding:7px 8px 7px 26px;color:var(--ink);text-decoration:none;border-radius:8px;font-size:14.5px;line-height:1.35}
+nav a.l:hover{background:var(--line)}nav a.on{background:var(--sea);font-weight:600}
+nav a.l .ck{flex:none;width:16px;color:var(--soft)}nav a.l.done .ck{color:var(--mag)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
+#res a{display:block;padding:9px 8px;border-radius:8px;text-decoration:none;color:var(--ink)}#res a:hover{background:var(--line)}
+#res small{display:block;color:var(--soft)}
+
+/* início */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(18px,3vw,40px);align-items:center;max-width:1180px;margin:0 auto 34px}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 14px;text-wrap:balance;font-weight:800}
+.hero p{color:var(--soft);margin:0 0 20px;max-width:46ch}
+.map{background:var(--sea);border-radius:18px;overflow:hidden;aspect-ratio:16/11}
+.map svg{width:100%;height:100%;display:block}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:1180px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:10px;transition:transform .2s}
+.card:hover{transform:translateY(-3px)}
+.card h2{margin:0;font-size:22px;line-height:1.15}.card p{margin:0;color:var(--soft);font-size:15.5px;flex:1}
+.card .num{font:600 13px Overpass Mono,monospace;color:var(--soft)}
+@media(max-width:860px){.hero,.cards{grid-template-columns:minmax(0,1fr)}.map{order:-1}}
+
+/* leitura */
+.crumb{font-size:14px;color:var(--soft);margin-bottom:10px;display:flex;flex-wrap:wrap;gap:4px 8px}
+.crumb a{color:var(--soft)}
+.read h1{font-size:clamp(30px,4.5vw,42px);line-height:1.1;margin:0 0 16px;text-wrap:balance}
+.read h3{font-size:22px;line-height:1.25;margin:34px 0 8px}
+.read p,.read li{max-width:68ch}
+.obj{border-left:4px solid var(--c,var(--mag));padding:10px 16px;background:var(--card);border-radius:0 12px 12px 0;margin:0 0 24px}
+.obj b{display:block;font-size:13px;color:var(--soft)}
+.box{border:1px solid var(--line);border-radius:14px;margin:20px 0;background:var(--card);overflow:hidden}
+.box .bh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;font-weight:800;font-size:14.5px;background:var(--line)}
+.box p{margin:0;padding:12px 16px 14px}
+.box.conceito .bh{background:color-mix(in srgb,var(--teal) 22%,transparent)}
+.box.cuidado .bh{background:color-mix(in srgb,var(--brown) 25%,transparent)}
+.box.dica .bh{background:color-mix(in srgb,#3c9a5f 22%,transparent)}
+.box.status .bh{background:color-mix(in srgb,var(--sea) 80%,transparent)}
+.box.prompt{border-color:var(--mag)}.box.prompt .bh{background:color-mix(in srgb,var(--mag) 16%,transparent)}
+.box pre{margin:0;padding:14px 16px;white-space:pre-wrap;font:15px/1.55 "Overpass Mono",monospace}
+.code{position:relative;margin:18px 0;border-radius:12px;background:#13242e;color:#e4ede8}
+.code pre{margin:0;padding:16px;padding-top:44px;font-size:14.5px;line-height:1.5}
+.code code{overflow-wrap:normal;font-size:inherit}
+.code .copy{position:absolute;top:8px;right:8px;background:#ffffff22;color:#fff}
+.copy{border:0;border-radius:8px;padding:6px 12px;min-height:36px;font-size:14px;font-weight:700;cursor:pointer;background:var(--ink);color:var(--bg)}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:1px 8px;border-radius:20px;vertical-align:2px;background:var(--sea);color:var(--ink);white-space:nowrap}
+.tag.com{background:color-mix(in srgb,var(--brown) 25%,transparent)}.tag.op{background:var(--line)}
+.g{border:0;background:none;padding:0;color:inherit;text-decoration:underline dotted var(--mag) 2px;text-underline-offset:4px;cursor:help;font:inherit}
+.ex{margin:34px 0 20px;border:2px dashed var(--c,var(--mag));border-radius:14px;padding:16px 18px}
+.ex b{display:block;margin-bottom:4px}
+.done-b{margin:10px 0 28px}.done-b.on{background:var(--mag);color:#fff}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--line);padding-top:18px}
+.pn a{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);font-size:15px}
+.pn a small{display:block;color:var(--soft)}.pn .nx{text-align:right;grid-column:2}
+.list{list-style:none;padding:0;margin:0}
+.list a{display:flex;gap:12px;align-items:baseline;padding:13px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.list a .ck{color:var(--soft);flex:none;width:18px}.list a.done .ck{color:var(--mag)}
+.links a{display:block;padding:8px 0}
+.lvl{margin:26px 0 8px;font-size:14px;font-weight:800;color:var(--soft)}
+dl.glos dt{font-weight:800;margin-top:16px}dl.glos dd{margin:2px 0 0;color:var(--soft)}
+#pop{position:absolute;z-index:40;max-width:min(320px,90vw);background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:12px;font-size:15px;line-height:1.5;box-shadow:0 10px 30px #0004;display:none}
+#pop b{display:block;margin-bottom:2px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:60}
+footer{text-align:center;color:var(--soft);font-size:14px;padding:30px 16px 40px;border-top:1px solid var(--line);margin-top:40px}
+@media(max-width:600px){body{font-size:17px}.pn{grid-template-columns:1fr}.pn .nx{grid-column:1}.read h3{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}.pop{opacity:1}}
+</style>
+</head>
+<body>
+<div id="splash" role="button" tabindex="0" aria-label="Pular abertura">
+  <div>
+    <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="52" fill="none" stroke="#2c4a57" stroke-width="2"/>
+      <path class="draw" d="M22 84 C40 80 42 58 58 56 S78 44 96 30" fill="none" stroke="#ff5bb0" stroke-width="5" stroke-linecap="round"/>
+      <path class="draw" d="M30 96 C52 90 60 74 76 70 S92 62 100 52" fill="none" stroke="#6cc3e0" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 7"/>
+      <g class="pop"><circle cx="96" cy="30" r="8" fill="#e0914f"/><path d="M96 30 L96 12 L108 17 L96 22" fill="#e4ede8"/></g>
+      <circle class="pop" cx="22" cy="84" r="5" fill="#e4ede8"/>
+    </svg>
+    <h1>Mestre do Claude</h1>
+    <p>Do prompt ao agente</p>
+    <small>Toque para pular</small>
+  </div>
+</div>
+
+<header>
+  <button class="ib" id="menu" aria-label="Abrir menu"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  <a class="brand" href="#inicio"><svg width="28" height="28" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="var(--ink)"/><path d="M22 84 C40 80 42 58 58 56 S78 44 96 30" fill="none" stroke="var(--mag)" stroke-width="10" stroke-linecap="round"/><circle cx="96" cy="30" r="10" fill="var(--brown)"/></svg>Mestre do Claude</a>
+  <button class="ib" id="theme" aria-label="Alternar tema claro ou escuro"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</header>
+<div id="veil"></div>
+<div class="wrap">
+  <aside id="side">
+    <div class="prog"><b id="pt">0 de 0 aulas concluídas</b><div class="bar"><i id="pb" style="width:0"></i></div></div>
+    <input id="q" type="search" placeholder="Buscar aulas e termos" aria-label="Buscar">
+    <div class="quick"><a href="#inicio">Início</a><a href="#glossario">Glossário</a><a href="#prompts">Biblioteca de prompts</a></div>
+    <div id="res" hidden></div>
+    <nav id="nav" aria-label="Sumário"></nav>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div id="pop" role="dialog"></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const D = /*DATA*/null;
+const PWA = /*PWA*/false;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {get(k, d){try{const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v)}catch(e){return d}},
+               set(k, v){try{localStorage.setItem(k, JSON.stringify(v))}catch(e){}}};
+let done = new Set(store.get('mc-done', []));
+
+// índice plano
+const A = [], idx = {};
+D.trilhas.forEach((t, ti) => t.niveis.forEach(n => n.mods.forEach(m => m.aulas.forEach(a => {
+  const r = {a, m, n, t, i: A.length}; A.push(r); idx[a.id] = r;
+}))));
+const find = id => {
+  for (const t of D.trilhas) { if (t.id === id) return {k:'t', t};
+    for (const n of t.niveis) { if (n.id + '-proj' === id) return {k:'p', t, n};
+      for (const m of n.mods) if (m.id === id) return {k:'m', t, n, m}; } }
+  return null;
+};
+const tDone = t => A.filter(r => r.t === t && done.has(r.a.id)).length;
+const tTot = t => A.filter(r => r.t === t).length;
+
+// tema
+const root = document.documentElement;
+const th = store.get('mc-theme', null); if (th) root.dataset.theme = th;
+$('#theme').onclick = () => {
+  const cur = root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  root.dataset.theme = cur === 'dark' ? 'light' : 'dark'; store.set('mc-theme', root.dataset.theme);
+};
+
+// abertura
+const sp = $('#splash');
+const skip = () => { sp.classList.add('out'); setTimeout(() => sp.remove(), 600); };
+sp.onclick = skip; sp.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') skip(); };
+setTimeout(skip, matchMedia('(prefers-reduced-motion: reduce)').matches ? 600 : 2600);
+
+// sumário
+const ck = id => done.has(id) ? '✓' : '○';
+function nav() {
+  $('#nav').innerHTML = D.trilhas.map((t, ti) => `
+  <details class="tr" ${ti === 0 ? 'open' : ''} data-t="${t.id}"><summary><span class="dot" style="background:${t.c}"></span>${ti + 1}. ${esc(t.t)}</summary>
+  ${t.niveis.map(n => `<details class="nv" data-n="${n.id}"><summary>${esc(n.t)}</summary>
+    ${n.mods.map(m => `<details class="md" data-m="${m.id}"><summary>${esc(m.t)}</summary>
+      <a class="l" href="#${m.id}"><span class="ck">≡</span>Introdução e leituras</a>
+      ${m.aulas.map(a => `<a class="l ${done.has(a.id) ? 'done' : ''}" data-a="${a.id}" href="#${a.id}"><span class="ck">${ck(a.id)}</span>${esc(a.t)}</a>`).join('')}
+    </details>`).join('')}
+    <a class="l" href="#${n.id}-proj"><span class="ck">★</span>Projeto do nível</a>
+  </details>`).join('')}
+  </details>`).join('');
+}
+function prog() {
+  const d = A.filter(r => done.has(r.a.id)).length;
+  $('#pt').textContent = `${d} de ${A.length} aulas concluídas`;
+  $('#pb').style.width = (100 * d / A.length) + '%';
+}
+function markNav(id) {
+  document.querySelectorAll('nav a.on').forEach(x => x.classList.remove('on'));
+  const el = document.querySelector(`nav a[href="#${id}"]`);
+  if (!el) return; el.classList.add('on');
+  let p = el.parentElement; while (p && p.tagName === 'DETAILS') { p.open = true; p = p.parentElement; }
+  try { el.scrollIntoView({block: 'nearest'}); } catch (e) {}
+}
+
+// páginas
+const foot = '<footer>Desenvolvido por Josué Silveira</footer>';
+const mapSVG = () => {
+  const c = D.trilhas.map(t => t.c);
+  return `<svg viewBox="0 0 640 440" role="img" aria-label="Mapa das três trilhas do curso">
+  <path d="M0 0H640V440H0Z" fill="var(--sea)"/>
+  <path d="M60 440 C40 330 90 250 170 210 C250 170 280 90 380 70 C480 50 600 90 640 60 V440Z" fill="var(--bg)"/>
+  <g fill="none" stroke="var(--brown)" stroke-opacity=".45" stroke-width="1.4">
+  ${[0,1,2,3,4,5].map(i => `<ellipse cx="470" cy="150" rx="${60 + i * 46}" ry="${36 + i * 30}" transform="rotate(-14 470 150)"/>`).join('')}
+  </g>
+  <path d="M110 420 C150 340 230 330 270 280 S360 200 470 150" fill="none" stroke="${c[0]}" stroke-width="7" stroke-linecap="round"/>
+  <path d="M250 430 C280 370 330 350 370 300 S430 200 470 150" fill="none" stroke="${c[1]}" stroke-width="7" stroke-linecap="round" stroke-dasharray="14 10"/>
+  <path d="M420 430 C430 360 520 330 540 270 S500 190 470 150" fill="none" stroke="${c[2]}" stroke-width="7" stroke-linecap="round" stroke-dasharray="3 11"/>
+  ${[[270,280,c[0]],[370,300,c[1]],[540,270,c[2]],[180,350,c[0]],[320,360,c[1]],[470,350,c[2]]].map(([x,y,k]) => `<circle cx="${x}" cy="${y}" r="9" fill="var(--bg)" stroke="${k}" stroke-width="4"/>`).join('')}
+  <circle cx="470" cy="150" r="16" fill="var(--ink)"/><path d="M470 150V100L506 112L470 124" fill="var(--mag)"/>
+  <g font-family="Overpass,sans-serif" font-weight="800" font-size="19" fill="var(--ink)">
+  <text x="30" y="40">1 Prompt</text><text x="30" y="68" fill="${c[1]}">2 Ferramentas</text><text x="30" y="96" fill="${c[2]}">3 Construir</text>
+  <text x="512" y="96" font-size="16">Agente</text></g>
+  </svg>`;
+};
+function home() {
+  const next = A.find(r => !done.has(r.a.id));
+  return `<section class="hero"><div>
+    <h1>Do primeiro prompt ao seu próprio agente</h1>
+    <p>${A.length} aulas práticas em 3 trilhas para usar o Claude como um especialista: pedir bem, conectar seus apps, criar skills e construir automações.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn" href="#${next ? next.a.id : A[0].a.id}">${done.size ? 'Continuar de onde parei' : 'Começar a primeira aula'}</a>
+    <a class="btn alt" href="#prompts">Ver prompts</a></div>
+  </div><div class="map">${mapSVG()}</div></section>
+  <section class="cards">${D.trilhas.map((t, i) => {
+    const d = tDone(t), n = tTot(t);
+    return `<a class="card" href="#${t.id}" style="--c:${t.c}"><span class="num">Trilha ${i + 1} · ${n} aulas</span>
+      <h2><span class="dot" style="background:${t.c};width:14px;height:14px"></span>${esc(t.t)}</h2><p>${esc(t.d)}</p>
+      <div class="bar"><i style="width:${100 * d / n}%;background:${t.c}"></i></div><span class="num">${d} de ${n} concluídas</span></a>`;
+  }).join('')}</section>${foot}`;
+}
+const aulaRow = a => `<li><a class="${done.has(a.id) ? 'done' : ''}" href="#${a.id}"><span class="ck">${ck(a.id)}</span><span>${esc(a.t)}</span></a></li>`;
+function trilha(t) {
+  return `<div class="read" style="--c:${t.c}"><div class="crumb"><a href="#inicio">Início</a>›</div>
+  <h1>${esc(t.t)}</h1><p class="obj"><b>Sobre esta trilha</b>${esc(t.d)}</p>
+  ${t.niveis.map(n => `<div class="lvl">${esc(n.t)}</div>${n.mods.map(m => `<h3><a href="#${m.id}">${esc(m.t)}</a></h3><ul class="list">${m.aulas.map(aulaRow).join('')}</ul>`).join('')}
+  <ul class="list"><li><a href="#${n.id}-proj"><span class="ck">★</span>Projeto do nível ${esc(n.t)}</a></li></ul>`).join('')}
+  </div>${foot}`;
+}
+function modulo(t, n, m) {
+  return `<div class="read" style="--c:${t.c}"><div class="crumb"><a href="#${t.id}">${esc(t.t)}</a>›<span>${esc(n.t)}</span></div>
+  <h1>${esc(m.t)}</h1><p>${esc(m.intro)}</p><h3>Aulas</h3><ul class="list">${m.aulas.map(aulaRow).join('')}</ul>
+  <h3>Para aprofundar</h3><div class="links">
+  ${m.links.map(l => `<a href="${esc(l.u)}" target="_blank" rel="noopener">${l.k === 'yt' ? '▶ Vídeos: buscar “' + esc(l.t) + '” no YouTube' : '↗ ' + esc(l.t)}</a>`).join('')}
+  </div></div>${foot}`;
+}
+function projeto(t, n) {
+  return `<div class="read" style="--c:${t.c}"><div class="crumb"><a href="#${t.id}">${esc(t.t)}</a>›<span>${esc(n.t)}</span></div>
+  <h1>Projeto do nível ${esc(n.t)}</h1><div class="ex"><b>★ Sua missão</b>${esc(n.proj)}</div>
+  <h3>Como avaliar o seu projeto</h3><ul><li>Resolve um problema real seu, não um exemplo inventado?</li><li>Você testou mais de uma vez e anotou o que mudou?</li><li>Outra pessoa conseguiria repetir só com as suas anotações?</li></ul></div>${foot}`;
+}
+function aula(r) {
+  const {a, m, n, t, i} = r, p = A[i - 1], x = A[i + 1], on = done.has(a.id);
+  return `<article class="read" style="--c:${t.c}"><div class="crumb"><a href="#${t.id}">${esc(t.t)}</a>›<span>${esc(n.t)}</span>›<a href="#${m.id}">${esc(m.t)}</a></div>
+  <h1>${esc(a.t)}</h1><div class="obj"><b>Objetivo</b>${a.obj}</div>${a.html}
+  <div class="ex"><b>✎ Exercício prático</b>${a.ex}</div>
+  <button type="button" class="btn done-b ${on ? 'on' : ''}" id="mk">${on ? '✓ Aula concluída' : 'Marcar como concluída'}</button>
+  <div class="pn">${p ? `<a href="#${p.a.id}"><small>← Anterior</small>${esc(p.a.t)}</a>` : ''}${x ? `<a class="nx" href="#${x.a.id}"><small>Próxima →</small>${esc(x.a.t)}</a>` : ''}</div>
+  </article>${foot}`;
+}
+function glossario() {
+  const ks = Object.keys(D.glos).sort((a, b) => a.localeCompare(b, 'pt'));
+  return `<div class="read"><h1>Glossário</h1><p>${ks.length} termos usados no curso. Nas aulas, toque num termo sublinhado para ver a definição.</p>
+  <dl class="glos">${ks.map(k => `<dt>${esc(k[0].toUpperCase() + k.slice(1))}</dt><dd>${esc(D.glos[k])}</dd>`).join('')}</dl></div>${foot}`;
+}
+function prompts() {
+  return `<div class="read"><h1>Biblioteca de prompts</h1><p>Todos os ${D.prompts.length} prompts prontos do curso. Troque o que está entre colchetes pelos seus dados.</p>
+  ${D.prompts.map((p, i) => `<div class="box prompt"><div class="bh"><span>✎ ${esc(p.t)}</span><button type="button" class="copy">Copiar</button></div><pre>${esc(p.p)}</pre>
+  <p style="padding-top:0;font-size:14px"><a href="#${p.w}">Da aula: ${esc(idx[p.w].a.t)}</a></p></div>`).join('')}</div>${foot}`;
+}
+
+function go() {
+  const id = decodeURIComponent(location.hash.slice(1)) || 'inicio';
+  const M = $('#main'); let h;
+  if (idx[id]) h = aula(idx[id]);
+  else if (id === 'glossario') h = glossario();
+  else if (id === 'prompts') h = prompts();
+  else { const f = find(id);
+    h = !f ? home() : f.k === 't' ? trilha(f.t) : f.k === 'm' ? modulo(f.t, f.n, f.m) : projeto(f.t, f.n); }
+  M.innerHTML = h; window.scrollTo(0, 0);
+  document.body.classList.remove('nav'); hidePop(); markNav(id);
+  if (id !== 'inicio') M.focus({preventScroll: true});
+  const mk = $('#mk');
+  if (mk) mk.onclick = () => {
+    done.has(id) ? done.delete(id) : done.add(id); store.set('mc-done', [...done]);
+    const on = done.has(id); mk.classList.toggle('on', on); mk.textContent = on ? '✓ Aula concluída' : 'Marcar como concluída';
+    const l = document.querySelector(`nav a[data-a="${id}"]`);
+    if (l) { l.classList.toggle('done', on); l.querySelector('.ck').textContent = ck(id); }
+    prog(); if (on) toast('Aula concluída. Boa!');
+  };
+}
+
+// busca
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+$('#q').oninput = e => {
+  const q = norm(e.target.value.trim()), R = $('#res');
+  if (q.length < 2) { R.hidden = true; $('#nav').hidden = false; return; }
+  const hits = A.filter(r => norm(r.a.t + ' ' + r.a.txt).includes(q)).slice(0, 25);
+  const gh = Object.keys(D.glos).filter(k => norm(k + ' ' + D.glos[k]).includes(q)).slice(0, 6);
+  R.innerHTML = (hits.length || gh.length ? '' : '<p>Nada encontrado.</p>')
+    + hits.map(r => `<a href="#${r.a.id}">${esc(r.a.t)}<small>${esc(r.t.t)} › ${esc(r.m.t)}</small></a>`).join('')
+    + gh.map(k => `<a href="#glossario">${esc(k)}<small>Glossário</small></a>`).join('');
+  R.hidden = false; $('#nav').hidden = true;
+};
+
+// glossário (popover), copiar, menu
+const pop = $('#pop');
+function hidePop() { pop.style.display = 'none'; }
+function toast(t) { const el = $('#toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(toast.h); toast.h = setTimeout(() => el.style.opacity = 0, 1800); }
+document.addEventListener('click', e => {
+  const g = e.target.closest('.g');
+  if (g) {
+    const k = g.dataset.g; pop.innerHTML = `<b>${esc(k[0].toUpperCase() + k.slice(1))}</b>${esc(D.glos[k] || '')}`;
+    pop.style.display = 'block';
+    const r = g.getBoundingClientRect(), w = pop.offsetWidth;
+    pop.style.left = Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - w - 8)) + 'px';
+    pop.style.top = (r.bottom + scrollY + 8) + 'px';
+    return;
+  }
+  if (!e.target.closest('#pop')) hidePop();
+  const c = e.target.closest('.copy');
+  if (c) {
+    const txt = c.closest('.box,.code').querySelector('pre').innerText;
+    const ok = () => toast('Copiado!');
+    const fb = () => { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); ok(); } catch (er) { toast('Selecione e copie manualmente'); } t.remove(); };
+    try { navigator.clipboard.writeText(txt).then(ok, fb); } catch (er) { fb(); }
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { hidePop(); document.body.classList.remove('nav'); } });
+$('#menu').onclick = () => document.body.classList.toggle('nav');
+$('#veil').onclick = () => document.body.classList.remove('nav');
+
+nav(); prog(); go();
+addEventListener('hashchange', go);
+if (PWA && 'serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
+}
+</script>
+</body>
+</html>

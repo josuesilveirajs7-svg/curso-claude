@@ -1,0 +1,44 @@
+prompt|Tudo o que você entrega ao Claude para orientar a resposta: o pedido, o contexto, os exemplos e os arquivos.
+token|Pedaço de texto que o modelo lê e escreve: uma palavra, parte dela ou um sinal. Uso e preço são medidos em tokens.
+janela de contexto|Quantidade máxima de tokens que o Claude considera de uma vez: mensagens, respostas, arquivos e instruções.
+alucinação|Quando a IA gera uma informação falsa com aparência de verdadeira, como uma data trocada ou uma fonte que não existe.
+few-shot|Técnica de dar alguns exemplos do resultado desejado dentro do pedido para o Claude seguir o padrão.
+tags XML|Marcações como <documento> e </documento> que separam as partes de um pedido longo.
+projeto|Espaço no app que agrupa conversas e guarda instruções e arquivos de referência para todas elas.
+memória|Recurso que permite ao Claude lembrar informações de conversas passadas e buscar no seu histórico.
+estilos|Configurações que mudam o jeito de escrever do Claude, incluindo estilos criados a partir dos seus textos.
+raciocínio estendido|Modo em que o Claude pensa antes de responder. Mais lento, melhor para problemas difíceis.
+encadeamento de prompts|Dividir uma tarefa grande em etapas, usando o resultado de cada uma na seguinte.
+skill|Pasta com um SKILL.md de instruções (e arquivos opcionais) que ensina o Claude a fazer um tipo de tarefa. Ele a carrega quando a tarefa aparece.
+busca na web|Ferramenta que permite ao Claude procurar e ler páginas atuais e citar as fontes.
+pesquisa aprofundada|Modo que faz muitas buscas e entrega um relatório com citações. Leva alguns minutos.
+artifact|Conteúdo criado pelo Claude que abre numa área própria e pode ser editado, guardado e compartilhado.
+conector|Ligação entre o Claude e um app seu (Drive, Gmail, Agenda, Slack...). Por baixo, é um servidor MCP.
+mcp|Model Context Protocol: padrão aberto, criado pela Anthropic em 2024, para ligar IAs a ferramentas e dados.
+servidor mcp|Programa que expõe ferramentas, recursos e prompts de um serviço para clientes MCP, como o Claude.
+injeção de prompt|Instruções escondidas em conteúdo externo (site, e-mail, PDF) que tentam enganar a IA para fazer algo que você não pediu.
+revelação progressiva|O Claude lê primeiro só o nome e a descrição de cada skill e abre o conteúdo completo apenas quando precisa.
+frontmatter|Cabeçalho no topo de um arquivo, entre linhas de três traços, com campos como name e description.
+plugin|Pacote que reúne skills, conectores, comandos, subagentes e hooks para uma função.
+subagente|Assistente especializado que o agente principal chama para uma parte do trabalho, com contexto próprio.
+marketplace|Catálogo, público ou da empresa, de onde se instalam plugins.
+claude no chrome|Extensão que permite ao Claude ver páginas e agir no seu navegador Chrome.
+uso do computador|Capacidade do Claude de operar apps de desktop por meio de prints de tela, mouse e teclado.
+tarefa agendada|Pedido que o Claude executa sozinho num horário ou frequência definidos.
+fluxo de trabalho|Sequência de entrada, processamento e saída que combina ferramentas para cumprir uma tarefa.
+claude code|Versão do Claude que trabalha direto nos seus arquivos e no terminal: lê, edita e roda comandos.
+agente|Sistema em que o modelo decide os próprios passos, usa ferramentas e verifica resultados até cumprir um objetivo.
+claude.md|Arquivo de regras do projeto que o Claude Code lê no início de cada sessão.
+api|Forma de um programa pedir algo a outro. A API do Claude deixa seus programas usarem o modelo.
+console|Painel de desenvolvedor (platform.claude.com) para chaves, créditos, uso e testes da API.
+chave de api|Código secreto que identifica sua conta na API. Funciona como uma senha ligada à cobrança.
+limite de taxa|Quantidade máxima de requisições e tokens por minuto que sua conta pode usar na API.
+tool use|Recurso da API em que o Claude pede para executar funções que você definiu e usa o resultado.
+prompt caching|Guardar a parte fixa de um prompt para que chamadas seguintes fiquem mais baratas e rápidas.
+batch api|Envio de muitas requisições de uma vez, processadas de forma assíncrona e com desconto.
+streaming|Receber a resposta aos pedaços, enquanto ela é gerada.
+hook|Comando que roda automaticamente num evento do Claude Code, como antes ou depois de editar um arquivo.
+agent sdk|Biblioteca em Python e TypeScript com a mesma base do Claude Code, para criar agentes próprios.
+avaliação|Conjunto de casos de teste com resultado esperado, usado para medir se um prompt ou agente melhorou.
+stdio|Forma de comunicação em que o servidor MCP roda no seu computador e troca mensagens pelo terminal.
+mcp inspector|Ferramenta oficial para testar as ferramentas de um servidor MCP sem usar o Claude.
