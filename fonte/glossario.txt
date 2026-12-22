@@ -6,7 +6,7 @@ few-shot|Técnica de dar alguns exemplos do resultado desejado dentro do pedido 
 tags XML|Marcações como <documento> e </documento> que separam as partes de um pedido longo.
 projeto|Espaço no app que agrupa conversas e guarda instruções e arquivos de referência para todas elas.
 memória|Recurso que permite ao Claude lembrar informações de conversas passadas e buscar no seu histórico.
-estilos|Configurações que mudam o jeito de escrever do Claude, incluindo estilos criados a partir dos seus textos.
+estilos|Antigas predefinições de escrita do app, substituídas por skills e instruções.
 raciocínio estendido|Modo em que o Claude pensa antes de responder. Mais lento, melhor para problemas difíceis.
 encadeamento de prompts|Dividir uma tarefa grande em etapas, usando o resultado de cada uma na seguinte.
 skill|Pasta com um SKILL.md de instruções (e arquivos opcionais) que ensina o Claude a fazer um tipo de tarefa. Ele a carrega quando a tarefa aparece.
@@ -42,3 +42,14 @@ agent sdk|Biblioteca em Python e TypeScript com a mesma base do Claude Code, par
 avaliação|Conjunto de casos de teste com resultado esperado, usado para medir se um prompt ou agente melhorou.
 stdio|Forma de comunicação em que o servidor MCP roda no seu computador e troca mensagens pelo terminal.
 mcp inspector|Ferramenta oficial para testar as ferramentas de um servidor MCP sem usar o Claude.
+embedding|Lista de números que representa o significado de um texto. Textos parecidos ficam com números próximos.
+transformer|Arquitetura de rede neural por trás dos LLMs, baseada no mecanismo de atenção.
+moe|Mistura de especialistas: o modelo tem vários blocos e ativa só alguns a cada token.
+rag|Geração com recuperação: buscar trechos relevantes e entregá-los ao modelo antes de ele responder.
+apodrecimento de contexto|Queda de precisão do modelo quando a janela fica cheia de material.
+just-in-time|Carregar uma informação só no momento em que a tarefa precisa dela.
+grafo de conhecimento|Base que guarda entidades como nós e relações como ligações entre eles.
+kv cache|Memória onde o modelo guarda cálculos dos tokens já lidos; cresce com o contexto.
+ptq|Quantização feita depois do treino.
+qlora|Ajuste fino econômico que treina pequenos adaptadores sobre um modelo quantizado em 4 bits.
+efeito de rede de dados|Quando o uso gera dados que melhoram o produto para os outros usuários, atraindo mais uso.

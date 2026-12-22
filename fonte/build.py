@@ -75,8 +75,11 @@ def parse(path, prompts):
     def close_aula():
         nonlocal aula, body
         if aula is not None:
+            gab = [l[5:] for l in body if l.startswith('gab: ')]
+            body = [l for l in body if not l.startswith('gab: ')]
             aula['html'] = render(body, prompts, aula['id'])
-            aula['txt'] = re.sub(r'<[^>]+>', ' ', aula['html'])[:4000]
+            aula['gab'] = ''.join(f'<p>{inline(g)}</p>' for g in gab)
+            aula['txt'] = re.sub(r'<[^>]+>', ' ', aula['html'])
             md['aulas'].append(aula)
         aula = None; body = []
     lines = path.read_text(encoding='utf-8').split('\n')
@@ -99,7 +102,9 @@ def parse(path, prompts):
             close_aula(); mode = 'links'
         elif mode == 'links' and ln.strip():
             k, _, v = ln.partition(': ')
-            if k == 'yt':
+            if k == 'v':
+                t, u = v.split('|'); md['links'].append({'k': 'v', 't': t, 'u': u})
+            elif k == 'yt':
                 md['links'].append({'k': 'yt', 't': v, 'u': 'https://www.youtube.com/results?search_query=' + v.replace(' ', '+')})
             else:
                 t, u = v.split('|'); md['links'].append({'k': 'doc', 't': t, 'u': u})
@@ -135,7 +140,7 @@ def parse_proj(path):
     return P
 
 prompts = []
-data = [parse(BASE / f't{n}.txt', prompts) for n in (1, 2, 3)]
+data = [parse(BASE / f't{n}.txt', prompts) for n in (1, 2, 3, 4)]
 glos = {}
 for ln in (BASE / 'glossario.txt').read_text(encoding='utf-8').strip().split('\n'):
     k, d = ln.split('|', 1); glos[k] = d

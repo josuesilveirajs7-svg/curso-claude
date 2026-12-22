@@ -1,26 +1,28 @@
 @trilha t3|Construindo com o Claude|Claude Code, API, agentes e seu próprio servidor MCP.|#a8551b
 @nivel b|Básico|Crie uma pasta vazia, abra o Claude Code nela e peça uma página pessoal simples (seu nome, o que faz, contatos). Rode o /init para criar o CLAUDE.md, acrescente duas regras suas e peça uma segunda alteração para ver se ele as segue.
 
-@modulo Claude Code sem medo|O Claude Code é o Claude trabalhando direto nos seus arquivos: lê, cria, edita e roda comandos. Você não precisa ser programador para começar.
+@modulo Claude Code sem medo|O Claude trabalhando direto nos seus arquivos: lê, edita e roda comandos. Dá para começar sem ser programador.
 
 @aula O que é e por que usar mesmo sem programar
-obj: Entender o que o Claude Code faz e como ele pode ajudar quem não programa.
-## Um colega que mexe nos arquivos
-No app, o Claude conversa. No {Claude Code}, ele age: abre arquivos da sua pasta, escreve código, roda comandos e mostra o que mudou. Ele funciona no terminal, no app de desktop, na web, no VS Code e em outros editores. [oficial]
-## Para quem não programa
-- Criar sites, planilhas automáticas e pequenos apps descrevendo o que quer.
-- Organizar centenas de arquivos: renomear, separar por data, converter formatos.
-- Entender um projeto que alguém deixou para você.
-## Como ele trabalha
-Ele segue um ciclo: entende o pedido, explora os arquivos, planeja, age e confere. Antes de ações importantes, pede sua permissão. Isso é o que chamamos de {agente}. [oficial]
-:status Precisa de uma assinatura paga do Claude (Pro, Max, Team ou Enterprise) ou de uma conta no Console da API. [oficial]
-:dica O próprio Claude Code responde dúvidas sobre si: pergunte "o que você consegue fazer?".
-ex: Liste três tarefas no seu computador que você faz na mão e que poderiam ser automatizadas.
+obj: Saber o que o Claude Code faz e como conferir o que ele fez.
+## Conceito
+No {Claude Code}, o Claude não só responde: abre arquivos, escreve, roda comandos e mostra o que mudou. Funciona no terminal, no app de computador, na web e em editores como o VS Code. É um {agente}: explora, planeja, age e confere. Precisa de plano pago ou conta no Console.
+## Caso real
+Uma pasta com dezenas de planilhas de saída de material, com nomes diferentes.
+>>> Primeiro pedido
+Olhe a pasta relatorios/ sem alterar nada. Diga quantos arquivos há, quais colunas cada um usa e o que está inconsistente. Proponha como juntar tudo e como vamos conferir que nenhuma linha se perdeu.
+<<<
+O ganho está em pedir a conferência junto: contar linhas antes e depois.
+## Erro comum
+Pedir "organize essa pasta" e aprovar tudo. Trabalhe numa cópia e peça o plano antes.
+## Exercício
+Como provar que a junção das planilhas está certa?
+gab: Comparar a quantidade de linhas e a soma das quantidades antes e depois, listar as linhas rejeitadas com o motivo e conferir algumas à mão.
+ex: Escolha uma tarefa que você faz na mão no computador e escreva o pedido com a conferência.
 
 @aula Instalar e primeira sessão
-obj: Instalar o Claude Code e fazer a primeira tarefa.
-## Instalação
-Abra o terminal e rode o comando do seu sistema: [oficial]
+obj: Instalar e fazer a primeira tarefa sem risco.
+## Conceito
 ```
 # macOS, Linux e WSL
 curl -fsSL https://claude.ai/install.sh | bash
@@ -31,28 +33,35 @@ irm https://claude.ai/install.ps1 | iex
 # Conferir
 claude --version
 ```
-## Primeira sessão
-Entre na pasta do projeto e digite claude. Na primeira vez, ele pede login pelo navegador. Depois, é só conversar. [oficial]
+Depois, entre na pasta e digite claude. O primeiro uso pede login.
 ```
 cd minha-pasta
 claude
 ```
-## Comandos essenciais
-- /help mostra os comandos.
-- /clear limpa a conversa; use ao mudar de assunto.
-- /resume retoma uma conversa anterior.
-- Shift+Tab alterna os modos de permissão, inclusive o modo de planejamento, em que ele planeja antes de mexer em qualquer coisa.
-- Digite / para ver comandos e skills disponíveis. [oficial]
-:cuidado Comece numa pasta de teste, não na pasta com seus documentos mais importantes.
-:dica Se nunca usou um terminal, a documentação oficial tem um guia de terminal para iniciantes.
-ex: Instale, crie uma pasta de teste e peça "crie um arquivo com uma lista de compras organizada por seção do supermercado".
+## O essencial
+- **Shift+Tab** alterna os modos de permissão. No **plano**, ele explora e propõe antes de mexer. No **automático**, trabalha com menos perguntas, e em versões recentes pode ser o modo inicial: veja qual está ativo.
+- **Esc** interrompe.
+- **/clear** limpa ao mudar de assunto; **/context** mostra o que ocupa a janela; **/resume** retoma.
+## Caso real
+Crie uma pasta de teste, comece no modo de plano e peça uma lista de peças em CSV com dados inventados. Leia o plano, aprove e abra o arquivo.
+## Sem tela
+```
+claude -p "liste os TODOs deste projeto em JSON" --output-format json
+git diff | claude -p "revise esta mudança e aponte bugs"
+claude --continue        # retoma a última conversa
+```
+## Erro comum
+Começar na pasta de documentos importantes, ou usar a opção que pula todas as permissões fora de um ambiente isolado.
+## Exercício
+Que modo usar para entender um projeto que você não conhece?
+gab: O modo de plano: ele lê e explica sem editar.
+ex: Instale, abra numa pasta vazia e faça o caso acima.
 
 @aula CLAUDE.md: a memória do projeto
-obj: Criar e manter um CLAUDE.md para que o Claude Code siga suas regras.
-## O que é
-O {CLAUDE.md} é um arquivo de texto na pasta do projeto que o Claude Code lê no início de toda sessão. Nele ficam as regras da casa: o que é o projeto, como rodar, padrões e o que evitar. [oficial]
-## Criando
-O comando /init analisa o projeto e cria um CLAUDE.md inicial. Depois, você edita. Também existe um CLAUDE.md pessoal, que vale para todos os seus projetos. [oficial]
+obj: Escrever regras curtas que o Claude segue em toda sessão.
+## Conceito
+O {CLAUDE.md} é um texto na pasta do projeto, lido no início da sessão. O /init cria um rascunho. Há o pessoal (~/.claude/CLAUDE.md), o do projeto, o local (CLAUDE.local.md, fora do git) e os de subpastas. É possível importar outro arquivo com @caminho.
+## Caso real
 ```
 # Projeto: site da confeitaria
 - Site estático em HTML e CSS, sem frameworks.
@@ -60,96 +69,135 @@ O comando /init analisa o projeto e cria um CLAUDE.md inicial. Depois, você edi
 - Antes de mudar o layout, mostre o plano.
 - Nunca apague imagens da pasta fotos/.
 ```
-## Boas práticas
-- Curto e direto: regras que você realmente quer seguidas.
-- Atualize quando corrigir o Claude duas vezes pela mesma coisa.
-- Instruções longas que só valem às vezes viram skills.
-:analogia O CLAUDE.md é o bilhete na geladeira para quem vai cuidar da casa enquanto você viaja.
-ex: Rode /init num projeto seu, leia o CLAUDE.md gerado e acrescente três regras.
+Versão melhor, com comandos e o motivo de cada regra:
+```
+# Comandos
+- Testar: npm test
+- Build: python3 fonte/build.py
+# Regras (com motivo)
+- Não edite index.html: ele é gerado pelo build.
+- Suba a versão do sw.js a cada publicação, senão o app não atualiza.
+# Mapa
+- Detalhes do banco em @docs/banco.md
+```
+:analogia É o bilhete na geladeira para quem vai cuidar da casa.
+## Erro comum
+Um arquivo enorme com tudo. Regra que só vale às vezes vira skill; regra que precisa valer sempre vira hook.
+## Exercício
+Melhore a regra "cuidado com as planilhas".
+gab: "Nunca altere arquivos em dados/originais/; escreva os resultados em saida/. São a única cópia do histórico."
+ex: Rode /init, apague o que for óbvio e acrescente três regras com motivo.
 
 @links
-yt: Claude Code tutorial iniciantes português
-yt: Claude Code CLAUDE.md
+v: Claude Code do zero ao primeiro projeto (português)|https://www.youtube.com/watch?v=Vo5ePeM3C3U
+v: Claude Code direto pelo app, sem instalar (português)|https://www.youtube.com/watch?v=i-s5br_Gc8Y
 doc: Guia rápido do Claude Code (oficial)|https://code.claude.com/docs/en/quickstart
+doc: Modos de permissão (oficial)|https://code.claude.com/docs/en/permission-modes
 doc: Claude Academy: cursos gratuitos|https://academy.claude.com/
 
-@modulo API e Console|A API é a porta para usar o Claude dentro dos seus próprios programas, planilhas e automações.
+@modulo API e Console|A porta para usar o Claude dentro dos seus programas, planilhas e automações.
 
 @aula O que é uma API
-obj: Entender o que é uma API e quando ela vale mais que o app.
-## Um garçom entre programas
-Uma {API} é uma forma de um programa pedir algo a outro. Na API do Claude, seu programa envia uma mensagem e recebe a resposta, sem abrir o app. [oficial]
-:analogia Você (o programa) faz o pedido ao garçom (a API), que leva à cozinha (o modelo) e traz o prato (a resposta).
-## Quando usar a API
-- Processar muitos itens: classificar 5 mil avaliações de clientes.
-- Colocar o Claude dentro do seu sistema, site ou chatbot.
-- Automatizar tarefas que rodam sem você.
-## App x API
-O app tem assinatura mensal e limites de uso. A API é cobrada pelo que você usa, medido em tokens. São contas e cobranças separadas. [oficial]
-ex: Descreva uma tarefa repetitiva no seu trabalho que faria sentido rodar pela API.
+obj: Saber quando a API vale mais que o app e ler a resposta dela.
+## Conceito
+Uma {API} é o jeito de um programa pedir algo a outro. Você envia modelo, limite de resposta e mensagens; recebe blocos de conteúdo, o motivo da parada e o consumo. É cobrada por token, separada da assinatura do app. Ela **não guarda a conversa**: seu programa reenvia o histórico.
+:analogia Seu programa faz o pedido ao garçom (a API), que leva à cozinha (o modelo) e traz o prato.
+## Caso real
+Classificar milhares de descrições de ocorrência em "elétrica", "vazamento", "limpeza" ou "outros": no app seria colar aos poucos; pela API, um script percorre a planilha.
+## stop_reason
+end_turn (terminou), tool_use (pede ferramenta), max_tokens (cortou), pause_turn (continue), refusal (recusou).
+## Erros HTTP
+400 pedido inválido, 401 chave, 429 limite (espere o retry-after), 529 sobrecarga (repita com espera).
+## Erro comum
+Não olhar o stop_reason e gravar uma resposta cortada como se estivesse completa.
+## Exercício
+A resposta veio pela metade e sem erro. O que verificar?
+gab: Se o stop_reason é max_tokens. Aumente o limite ou peça uma saída menor, e não grave o resultado incompleto.
+ex: Descreva uma tarefa repetitiva sua: quantos itens, o que entra, o que sai e como conferir.
 
 @aula Chaves, Console e primeira chamada
-obj: Criar uma chave de API e fazer a primeira chamada.
-## O Console
-O {Console} (platform.claude.com) é onde você cria a conta de desenvolvedor, adiciona créditos, gera {chave de API|chaves de API} e acompanha o uso. Também tem uma área para testar prompts. [oficial]
-## Primeira chamada
-Com a chave salva numa variável de ambiente, este comando envia uma mensagem: [oficial]
+obj: Fazer a primeira chamada guardando a chave com segurança.
+## Conceito
+No {Console} (platform.claude.com) você adiciona créditos, cria a {chave de API} e acompanha o uso. A chave fica numa variável de ambiente, nunca no código.
+## Caso real
 ```
 curl https://api.anthropic.com/v1/messages \
   -H "x-api-key: $ANTHROPIC_API_KEY" \
   -H "anthropic-version: 2023-06-01" \
   -H "content-type: application/json" \
-  -d '{"model": "claude-sonnet-5-5", "max_tokens": 500,
+  -d '{"model": "claude-sonnet-5-6", "max_tokens": 500,
        "messages": [{"role": "user", "content": "Olá, Claude!"}]}'
 ```
-## Com Python
+Em Python:
 ```
 pip install anthropic
 
 import anthropic
 client = anthropic.Anthropic()
 msg = client.messages.create(
-    model="claude-sonnet-5-5", max_tokens=500,
+    model="claude-sonnet-5-6", max_tokens=500,
     messages=[{"role": "user", "content": "Olá, Claude!"}])
-print(msg.content[0].text)
+print("".join(b.text for b in msg.content if b.type == "text"))
 ```
-:cuidado A chave é como uma senha com seu cartão de crédito atrás. Nunca coloque em código público, prints ou conversas.
-:status Confira os nomes de modelo atuais em docs.claude.com antes de usar.
-ex: Crie uma chave, faça a primeira chamada e depois apague a chave de teste.
+## Versão de produção
+```
+import anthropic
+client = anthropic.Anthropic(max_retries=4, timeout=120)
+try:
+    r = client.messages.create(
+        model="claude-sonnet-5-6", max_tokens=4000,
+        system="Você classifica ocorrências de refrigeração.",
+        output_config={"effort": "low"},
+        messages=[{"role": "user", "content": "compressor não arma"}])
+    texto = "".join(b.text for b in r.content if b.type == "text")
+    print(texto, r.stop_reason, r.usage)
+except anthropic.RateLimitError:
+    print("Limite atingido: tente mais tarde")
+except anthropic.APIStatusError as e:
+    print("Erro", e.status_code, e.message)
+```
+:status Nomes de modelo e parâmetros mudam. Confira a documentação no dia.
+## Erro comum
+Ler content[0] direto: o primeiro bloco pode ser de raciocínio. Nos modelos 5.6, parâmetros antigos como temperature ou forçar uma ferramenta podem dar erro 400. Chave publicada no GitHub deve ser revogada na hora.
+## Exercício
+Por que filtrar os blocos por tipo?
+gab: Porque a resposta é uma lista e pode trazer raciocínio ou pedido de ferramenta além do texto.
+ex: Faça uma chamada com poucos créditos e um limite de gasto definido.
 
 @aula Custos e limites
-obj: Estimar e controlar custos e entender limites da API.
-## Como se paga
-Você paga por tokens de entrada (o que envia) e de saída (o que recebe). Saída costuma custar mais que entrada, e modelos maiores custam mais. A tabela de preços fica na documentação. [oficial]
-## Limites de uso
-A API tem {limite de taxa|limites de taxa}: quantas requisições e tokens por minuto você pode usar. Eles crescem conforme o uso e os créditos da conta. [oficial]
-## Como economizar
-- Use o menor modelo que dá conta.
-- Limite o tamanho da resposta (max_tokens).
-- Reaproveite partes fixas com prompt caching (próximo nível).
-- Para tarefas sem pressa, use processamento em lote.
-:dica Defina um limite de gasto mensal no Console antes de começar qualquer automação.
-ex: No Console, veja o uso da sua primeira chamada e calcule quanto custariam mil chamadas iguais.
+obj: Estimar o custo antes de rodar em volume.
+## Conceito
+Paga-se entrada e saída, e a saída (que inclui o raciocínio) custa mais. Há {limite de taxa} por minuto. Para gastar menos: menor modelo que passe nos seus testes, resposta curta, cache e lote.
+## Caso real
+```
+def custo(u, pe=2, ps=10, pl=0.10, pw=2.5):   # Sonnet 5.6
+    return (u.input_tokens*pe + u.output_tokens*ps
+            + (u.cache_read_input_tokens or 0)*pl
+            + (u.cache_creation_input_tokens or 0)*pw) / 1_000_000
+```
+Meça em 50 itens, divida por 50 e multiplique pelo total. Confira os preços na tabela: os do exemplo são de dezembro de 2026.
+## Erro comum
+Escolher pelo preço por token sem contar as respostas erradas que alguém terá de refazer.
+## Exercício
+50 itens custaram US$ 0,10. Quanto custam 20 mil?
+gab: US$ 0,002 por item, ou seja, US$ 40. Deixe margem para repetições e itens maiores.
+ex: Registre o usage de cada chamada com o nome da tarefa.
 
 @links
-yt: Claude API tutorial Python
-yt: Anthropic API primeiros passos
+doc: Claude Academy: cursos gratuitos, inclusive de API|https://academy.claude.com/
 doc: Visão geral da API (oficial)|https://docs.claude.com/en/api/overview
 doc: Preços (oficial)|https://docs.claude.com/en/docs/about-claude/pricing
+doc: Migração para o Sonnet 5.6 (oficial)|https://platform.claude.com/docs/en/models/sonnet-5-6/migration-guide
 
 @nivel i|Intermediário|Crie um subagente revisor e um hook que rode automaticamente depois de cada edição (por exemplo, para formatar arquivos). Use os dois numa tarefa real e anote o tempo que economizou.
 
-@modulo API de verdade|Três recursos transformam a API de "pergunta e resposta" em base para sistemas reais: ferramentas, cache e lotes.
+@modulo API de verdade|Ferramentas, cache e lotes: o que transforma pergunta e resposta em sistema.
 
 @aula Tool use: o Claude chamando funções
-obj: Entender como o Claude usa ferramentas que você define.
-## O que é
-No {tool use} (uso de ferramentas), você descreve funções que seu programa tem, como "consultar_estoque" ou "buscar_cep". O Claude decide quando precisa de uma, devolve o nome e os parâmetros, seu programa executa e devolve o resultado. Ele então responde com a informação real. [oficial]
-## O ciclo
-- Você envia a pergunta + a lista de ferramentas (nome, descrição e esquema dos parâmetros).
-- O Claude responde pedindo uma ferramenta (stop_reason "tool_use").
-- Seu código executa e devolve um tool_result.
-- O Claude usa o resultado para responder.
+obj: Definir uma ferramenta e tratar o resultado e o erro.
+## Conceito
+Em {tool use}, você descreve funções do seu programa. O Claude pede uma com os parâmetros, **seu código** executa e devolve o tool_result, e ele responde. O ciclo repete enquanto o stop_reason for tool_use.
+## Caso real
 ```
 tools = [{
   "name": "consultar_estoque",
@@ -159,16 +207,28 @@ tools = [{
     "required": ["codigo"]}
 }]
 ```
-:dica A descrição da ferramenta é o que mais importa: diga quando usar e o que ela retorna.
-:conceito O MCP é tool use padronizado: em vez de definir as ferramentas no seu código, um servidor MCP as oferece prontas.
-ex: Escreva no papel três ferramentas que um assistente da sua empresa precisaria, com nome, descrição e parâmetros.
+Quando dá errado, devolva o erro com uma pista:
+```
+{"type": "tool_result", "tool_use_id": "toolu_123", "is_error": true,
+ "content": "Peça não encontrada. Use o formato ABC-00."}
+```
+## Robustez
+- **strict: true** faz os argumentos seguirem o esquema.
+- Pode vir mais de um pedido de ferramenta: devolva todos os resultados numa só mensagem.
+- Valide no seu código antes de executar.
+## Erro comum
+Descrição vaga, como "consulta dados". Diga quando usar, o que recebe e o que volta. E não deixe ação que grava sem confirmação.
+## Exercício
+Escreva a descrição de "registrar_saida".
+gab: "Baixa do estoque a quantidade informada de um item, pelo código. Use só após o usuário confirmar. Retorna o novo saldo; falha se o código não existir ou faltar saldo."
+ex: Desenhe três ferramentas e marque quais alteram dados.
 
 @aula Prompt caching
-obj: Usar o cache de prompt para reduzir custo e tempo.
-## O problema
-Se toda chamada manda o mesmo manual de 50 páginas, você paga por ele toda vez.
-## A solução
-O {prompt caching} guarda a parte fixa do prompt. Nas chamadas seguintes, ler do cache custa bem menos e é mais rápido. Você marca até onde vai a parte fixa com cache_control. [oficial]
+obj: Reduzir custo quando parte do pedido se repete.
+## Conceito
+O {prompt caching} guarda o começo do pedido que não muda. A ordem é ferramentas, system e mensagens, e o trecho precisa ser **idêntico**. Há tamanho mínimo, até 4 marcadores e validade de 5 minutos ou 1 hora.
+## Caso real
+Um manual longo consultado em várias perguntas seguidas:
 ```
 "system": [{
   "type": "text",
@@ -176,40 +236,56 @@ O {prompt caching} guarda a parte fixa do prompt. Nas chamadas seguintes, ler do
   "cache_control": {"type": "ephemeral"}
 }]
 ```
-## Regras práticas
-- Coloque o que é fixo no começo e o que muda no fim.
-- O cache expira após alguns minutos sem uso (há opções de duração maior).
-- Existe um tamanho mínimo para valer o cache.
-:status Preços de escrita e leitura no cache e durações disponíveis estão na documentação oficial.
-ex: Identifique numa automação sua o que é fixo e o que muda a cada chamada.
+A primeira chamada escreve no cache; as seguintes leem bem mais barato.
+## Como saber se funcionou
+Olhe cache_read_input_tokens no usage. Zero em chamadas repetidas indica que o começo está mudando.
+## Erro comum
+Colocar data, hora ou número do pedido no system, antes do manual.
+## Exercício
+Onde colocar "hoje é 22/12"?
+gab: Depois do trecho em cache, na mensagem do usuário.
+ex: Separe numa automação sua o que é fixo do que muda.
 
 @aula Lotes e streaming
-obj: Saber quando usar processamento em lote e quando usar streaming.
-## Processamento em lote
-A {Batch API} recebe muitas requisições de uma vez e processa de forma assíncrona, em até 24 horas, com desconto grande no preço. Ideal para classificar milhares de itens sem pressa. [oficial]
-## Streaming
-Com {streaming}, a resposta chega aos pedaços, enquanto é gerada, como no app. Ideal para chatbots e interfaces em que o usuário espera ver o texto aparecendo. [oficial]
-## Qual usar
-- Usuário esperando na tela: streaming.
-- Volume grande, sem pressa: lote.
-- Uma chamada simples num script: a chamada normal basta.
-:dica Juntar lote e cache é a combinação mais barata para tarefas repetitivas em grande volume.
-ex: Para cada automação que você imaginou, decida: chamada normal, streaming ou lote?
+obj: Escolher entre chamada normal, lote e streaming.
+## Conceito
+A {Batch API} processa muitos pedidos sem pressa, em até 24 horas, por metade do preço. {streaming} entrega a resposta aos pedaços, para quem está olhando a tela.
+## Caso real: lote
+```
+lote = client.messages.batches.create(requests=[
+  {"custom_id": f"av-{i}",
+   "params": {"model": "claude-haiku-5-5", "max_tokens": 1000,
+              "messages": [{"role": "user", "content": t}]}}
+  for i, t in enumerate(textos)])
+# depois: retrieve até processing_status == "ended" e leia results
+```
+Os resultados não vêm em ordem: use o custom_id e reenvie só os que falharam.
+## Caso real: streaming
+```
+with client.messages.stream(model="claude-sonnet-5-6", max_tokens=4000,
+        messages=msgs) as s:
+    for pedaco in s.text_stream:
+        print(pedaco, end="", flush=True)
+    final = s.get_final_message()
+```
+## Erro comum
+Usar lote quando alguém espera a resposta, ou considerar o lote concluído sem contar falhas.
+## Exercício
+Classificar 8 mil registros até amanhã: o que usar?
+gab: Lote, com identificador por registro, teste prévio em amostra e conferência de quantos voltaram.
+ex: Decida o formato de três automações suas e justifique.
 
 @links
-yt: Claude tool use function calling
-yt: Anthropic prompt caching
 doc: Uso de ferramentas (oficial)|https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview
 doc: Prompt caching (oficial)|https://docs.claude.com/en/docs/build-with-claude/prompt-caching
 
-@modulo Claude Code turbinado|Subagentes, hooks e comandos personalizados transformam o Claude Code numa equipe treinada para o seu projeto.
+@modulo Claude Code turbinado|Subagentes, hooks e comandos próprios treinam o Claude Code para o seu projeto.
 
 @aula Subagentes
-obj: Criar subagentes especializados para tarefas específicas.
-## O que são
-Um {subagente} é um assistente especializado que o Claude Code chama para uma parte do trabalho: revisar código, escrever testes, pesquisar no projeto. Ele trabalha com contexto próprio e devolve só o resultado, sem encher a conversa principal. [oficial]
-## Como criar
-Use o comando /agents ou crie um arquivo em .claude/agents/ com cabeçalho e instruções: [oficial]
+obj: Delegar uma parte do trabalho com contexto próprio.
+## Conceito
+Um {subagente} faz uma parte do trabalho no próprio contexto e devolve o resultado. Fica em .claude/agents/ (projeto) ou ~/.claude/agents/ (pessoal). Peça ao Claude Code para criar ou escreva o arquivo; em versões novas o /agents não cria mais.
+## Caso real
 ```
 ---
 name: revisor
@@ -219,23 +295,21 @@ tools: Read, Grep, Glob
 Você é um revisor exigente. Liste problemas por gravidade,
 com arquivo e linha. Não edite nada.
 ```
-## Quando vale a pena
-- Tarefas que exigem ler muitos arquivos (o contexto principal fica limpo).
-- Papéis com regras próprias (revisor, testador).
-- Trabalho em paralelo.
-:dica Limite as ferramentas do subagente ao necessário. Um revisor não precisa editar.
-ex: Crie o subagente revisor e peça "use o revisor nas últimas alterações".
+>>> Delegação
+Use o revisor. Contexto: mudei o cálculo de hora extra porque sábado passou a contar como dia cheio. Verifique a data de virada e os feriados. Devolva só problemas reais, com um caso de teste para cada.
+<<<
+## Erro comum
+Delegar "revise isso". Ele não vê a sua conversa: diga o que mudou, por quê, o que olhar e o formato da resposta.
+## Exercício
+Que ferramentas um revisor precisa?
+gab: As de leitura e busca. Sem editar, ele não altera o que deveria só avaliar.
+ex: Crie o revisor e compare o que ele acha com o que você achou.
 
 @aula Hooks
-obj: Usar hooks para automatizar ações em momentos certos.
-## O que são
-{hook|Hooks} são comandos que rodam automaticamente em eventos do Claude Code: antes de usar uma ferramenta, depois de editar um arquivo, ao terminar uma resposta. Diferente de uma instrução, o hook sempre roda. [oficial]
-## Exemplos
-- Formatar o código depois de cada edição.
-- Bloquear edição em arquivos protegidos.
-- Tocar um aviso quando o Claude termina.
-## Configuração
-Ficam no arquivo de configurações (settings.json) ou são criados pelo comando /hooks. Os eventos incluem PreToolUse e PostToolUse, entre outros. [oficial]
+obj: Fazer uma regra valer sempre, sem depender do modelo.
+## Conceito
+Um {hook} é um comando que roda num evento, como antes ou depois de usar uma ferramenta. Configura-se no settings.json; o /hooks serve para consultar.
+## Caso real: formatar após editar
 ```
 {"hooks": {"PostToolUse": [{
   "matcher": "Edit|Write",
@@ -243,52 +317,82 @@ Ficam no arquivo de configurações (settings.json) ou são criados pelo comando
              "command": "npx prettier --write ."}]
 }]}}
 ```
-:cuidado Hooks executam comandos no seu computador com suas permissões. Revise todo hook antes de ativar, principalmente os de terceiros.
-ex: Configure um hook simples de notificação ou de formatação e teste numa edição.
+## Caso real: proteger um arquivo gerado
+```
+#!/usr/bin/env python3
+import json, sys
+d = json.load(sys.stdin)
+alvo = d.get("tool_input", {}).get("file_path", "")
+if alvo.endswith("index.html"):
+    print("index.html é gerado. Edite fonte/ e rode o build.", file=sys.stderr)
+    sys.exit(2)
+```
+No PreToolUse, **saída 2 bloqueia** e o texto de erro volta ao Claude. Saída 1 em geral só avisa e a ação continua.
+:cuidado Hooks rodam com as suas permissões. Leia todos antes de ativar.
+## Erro comum
+Achar que o exemplo protege de tudo: ele filtra edição de arquivo pelo nome. Um comando de terminal pode alterar o mesmo arquivo por outro caminho.
+## Exercício
+"Nunca publicar sem eu confirmar": CLAUDE.md ou hook?
+gab: A regra escrita orienta; para impedir de fato, use permissão ou um hook que bloqueie o comando de publicação.
+ex: Crie um hook e provoque o bloqueio para ver se funciona.
 
 @aula Comandos e skills personalizados
-obj: Criar comandos de barra próprios para tarefas repetidas.
-## Seus próprios atalhos
-No Claude Code, uma skill em .claude/skills/nome/SKILL.md vira o comando /nome. Arquivos antigos em .claude/commands/ continuam funcionando, mas skills são o formato recomendado. [oficial]
-## Onde guardar
-- Pessoal (todos os projetos): ~/.claude/skills/
-- Do projeto (compartilhado com a equipe): .claude/skills/
-- Dentro de um plugin: a pasta skills/ do plugin. [oficial]
-## Ideias
-- /publicar: revisa, faz commit e prepara o resumo.
-- /relatorio-semanal: junta o que mudou e escreve o relatório.
-- /checar-textos: revisa ortografia e tom de todos os textos.
-:dica Quando você tiver um conjunto bom de skills, hooks e subagentes, empacote tudo como plugin e compartilhe com a equipe.
-ex: Crie um comando /resumo-do-dia que liste o que foi alterado no projeto hoje.
+obj: Transformar uma rotina em um comando de barra.
+## Conceito
+Uma skill em .claude/skills/nome/SKILL.md vira o comando /nome. Em ~/.claude/skills/ vale para todos os projetos. Os antigos .claude/commands/ continuam funcionando.
+## Caso real
+```
+---
+name: publicar
+description: Prepara e publica o curso. Use quando pedirem para publicar.
+disable-model-invocation: true
+argument-hint: [mensagem]
+---
+Estado atual: !`git status --short`
+1. Rode o build e confira se não há erro.
+2. Suba a versão do sw.js.
+3. Mostre o resumo e peça confirmação.
+4. Faça o commit com: $ARGUMENTS
+```
+disable-model-invocation impede que o Claude rode sozinho uma ação com efeito, como publicar.
+## Erro comum
+Um comando que faz commit e publica sem parar para você ler o resumo.
+## Exercício
+Que passo não pode faltar num /publicar?
+gab: Testar ou compilar, mostrar o que vai subir e pedir confirmação.
+ex: Crie /resumo-do-dia, que lista o que mudou no projeto, só lendo.
 
 @links
-yt: Claude Code subagents tutorial
-yt: Claude Code hooks
 doc: Subagentes (oficial)|https://code.claude.com/docs/en/sub-agents
-doc: Hooks (oficial)|https://code.claude.com/docs/en/hooks-guide
+doc: Hooks: referência (oficial)|https://code.claude.com/docs/en/hooks
+doc: Hooks: guia (oficial)|https://code.claude.com/docs/en/hooks-guide
 
 @nivel a|Avançado|Construa um pequeno agente ou servidor MCP que resolva uma tarefa repetitiva sua. Entregue: o código, um README explicando o que faz, as permissões que usa, três casos de teste e quanto custou rodar.
 
-@modulo Agentes|Um agente é um modelo que decide os próprios passos até cumprir um objetivo. Aqui você aprende o que isso significa e como construir um com responsabilidade.
+@modulo Agentes|Um modelo que decide os próprios passos. Quando usar e como confiar.
 
 @aula O que torna algo um agente
-obj: Diferenciar um chat, um fluxo fixo e um agente.
-## Três níveis de autonomia
-- **Chat**: você pergunta, ele responde.
-- **Fluxo fixo**: passos definidos por você, em ordem (ler, resumir, enviar).
-- **Agente**: você dá o objetivo, e ele decide os passos, usa ferramentas, observa o resultado e repete até terminar. [oficial]
-## O ciclo do agente
-Juntar contexto → agir → verificar → repetir. O Claude Code é um agente: ele lê arquivos, edita, roda testes e corrige até funcionar.
-## Quando não usar agente
-Se os passos são sempre os mesmos, um fluxo fixo é mais barato, rápido e previsível. Agentes valem quando o caminho muda a cada caso. A própria Anthropic recomenda começar pela solução mais simples. [oficial]
-:analogia Um fluxo fixo é uma receita. Um agente é um cozinheiro que olha a geladeira e decide o que fazer.
-ex: Classifique três automações que você imaginou: chat, fluxo fixo ou agente?
+obj: Escolher entre chat, fluxo fixo e agente.
+## Conceito
+**Chat:** você pergunta. **Fluxo fixo:** você define os passos. **Agente:** você dá o objetivo e ele decide os passos, usa ferramentas, olha o resultado e repete. Comece pela solução mais simples que resolve.
+## Caso real
+Aviso diário de itens abaixo do mínimo: a regra é fixa, um script resolve. Descobrir por que um saldo não bate, olhando saídas, devoluções e e-mails: o caminho muda a cada caso, e um agente ajuda.
+## Teste de decisão
+- Não dá para escrever os passos antes?
+- O resultado paga o custo extra?
+- O modelo dá conta das partes críticas?
+- O erro é percebido e desfeito?
+## Erro comum
+Usar agente onde uma fórmula resolve, só porque parece mais moderno.
+## Exercício
+Gerar o mesmo relatório toda sexta é caso de agente?
+gab: Em geral não. Os passos são fixos; no máximo, um passo de IA para redigir o comentário.
+ex: Classifique três automações suas e anote o motivo.
 
 @aula Claude Agent SDK
-obj: Conhecer o Agent SDK e o que ele oferece.
-## O motor do Claude Code, para você
-O {Agent SDK} é a mesma base do Claude Code, disponível como biblioteca em Python e TypeScript. Com ele você cria agentes próprios que leem arquivos, rodam comandos, usam servidores MCP, skills e subagentes. [oficial]
-## Exemplo mínimo em Python
+obj: Criar um agente próprio com limites explícitos.
+## Conceito
+O {Agent SDK} é a base do Claude Code como biblioteca para Python e TypeScript. Seu agente lê arquivos, usa ferramentas, MCP, skills e subagentes.
 ```
 pip install claude-agent-sdk
 
@@ -301,62 +405,85 @@ async def main():
 
 asyncio.run(main())
 ```
-## O que configurar
-- Quais ferramentas o agente pode usar.
-- Modo de permissão (o que precisa de aprovação).
-- Instruções de sistema e servidores MCP.
-:status Nomes de pacotes e opções do SDK evoluem rápido. Siga a documentação oficial atual antes de copiar código.
-ex: Descreva um agente que você gostaria de ter: objetivo, ferramentas e o que ele nunca pode fazer sem perguntar.
+## Caso real: analista que só lê
+```
+import asyncio
+from claude_agent_sdk import query, ClaudeAgentOptions
+
+opts = ClaudeAgentOptions(
+    model="claude-sonnet-5-6",
+    system_prompt="Analista de estoque. Nunca altere arquivos de entrada.",
+    allowed_tools=["Read", "Grep", "Glob"],
+    max_turns=20,
+    cwd="./dados")
+
+async def main():
+    async for m in query(prompt="Aponte itens abaixo do mínimo", options=opts):
+        print(m)
+asyncio.run(main())
+```
+allowed_tools libera sem perguntar; para proibir, use disallowed_tools. Deixe o agente numa pasta com cópia dos dados.
+## Erro comum
+Confiar no texto "nunca altere" do system prompt. Proibição de verdade vem das permissões e do isolamento.
+## Exercício
+Como garantir que o analista não grave nada?
+gab: Proibir as ferramentas de escrita e terminal, dar acesso só a uma cópia, de preferência somente leitura, e testar pedindo que grave.
+ex: Descreva um agente: objetivo, ferramentas e o que ele nunca pode fazer.
 
 @aula Agentes confiáveis: avaliação e custo
-obj: Testar, medir e controlar agentes antes de confiar neles.
-## Avaliações
-Uma {avaliação} (eval) é um conjunto de casos de teste com o resultado esperado. Rode sempre que mudar o prompt, o modelo ou as ferramentas. Sem isso, você não sabe se melhorou ou piorou. [oficial]
-## Controle de custo
-- Limite o número de passos e de tokens por tarefa.
-- Use modelos menores nos subagentes simples.
-- Registre quanto cada execução custou.
-## Segurança
-- Dê o mínimo de permissões.
-- Isole o agente (pasta própria, contêiner) quando ele rodar comandos.
-- Exija aprovação humana para ações irreversíveis.
-:cuidado Um agente que "funcionou uma vez" não está pronto. Teste com casos difíceis e com entradas mal-intencionadas.
-ex: Escreva 10 casos de teste para o agente que você descreveu, incluindo 2 tentativas de enganá-lo.
+obj: Medir o acerto antes de dar autonomia.
+## Conceito
+Uma {avaliação} é um conjunto de casos com resultado esperado, rodado a cada mudança de prompt, modelo ou ferramenta. Cada caso se repete, porque o resultado varia. Defina teto de passos, tokens, tempo e dinheiro.
+## Caso real
+```
+for caso in casos:
+    ok = sum(rodar(caso) for _ in range(5))
+    print(caso["id"], f"{ok}/5")
+```
+Inclua item inexistente, dado contraditório, arquivo com instrução maliciosa e um caso em que o certo é parar e perguntar. Confira o estado final por código.
+## Erro comum
+Testar uma vez, ver funcionar e ligar no automático.
+## Exercício
+Um caso acerta 4 de 5 vezes. Pode ir para produção?
+gab: Depende do dano do quinto. Se grava saldo, não sem verificação e aprovação; se só sugere um texto revisado por você, talvez.
+ex: Escreva 10 casos, dois deles tentando enganar o agente.
 
 @links
-yt: Claude Agent SDK tutorial
-yt: building effective agents Anthropic
-doc: Agent SDK (oficial)|https://docs.claude.com/en/docs/agent-sdk/overview
+v: How We Build Effective Agents (inglês)|https://youtu.be/D7_ipDqhtwk
+doc: Agent SDK (oficial)|https://code.claude.com/docs/en/agent-sdk/overview
 doc: Construindo agentes eficazes (Anthropic)|https://www.anthropic.com/engineering/building-effective-agents
 
-@modulo Seu próprio servidor MCP|Criar um servidor MCP permite ligar o Claude a qualquer coisa: uma planilha da empresa, um sistema interno, um banco de dados.
+@modulo Seu próprio servidor MCP|Ligar o Claude a uma planilha, um sistema interno ou um banco de dados.
 
 @aula Anatomia de um servidor MCP
-obj: Entender as partes de um servidor MCP antes de construir.
-## O que ele oferece
-Um servidor MCP pode expor três coisas: [oficial]
-- **Ferramentas**: ações que o Claude pode executar (consultar, criar, enviar).
-- **Recursos**: dados para leitura (arquivos, registros).
-- **Prompts**: modelos prontos que o usuário escolhe.
-## Como ele conversa
-- {stdio}: o servidor roda no seu computador e conversa pelo terminal. Bom para uso pessoal.
-- HTTP: o servidor roda na internet e vários usuários se conectam. É o formato dos conectores remotos. [oficial]
-## Desenhe antes de codar
-Para cada ferramenta: nome claro, descrição que diz quando usar, parâmetros e o que retorna. Poucas ferramentas boas valem mais que muitas confusas.
-ex: Desenhe um servidor MCP para um sistema seu: liste 3 ferramentas com nome, descrição e parâmetros.
+obj: Desenhar as ferramentas antes de escrever código.
+## Conceito
+Um servidor oferece **ferramentas** (ações), **recursos** (dados) e **prompts** (modelos). Com {stdio}, roda no seu computador; por HTTP, fica remoto e atende várias pessoas.
+## Caso real
+- consultar_saldo(codigo): só lê
+- registrar_saida(codigo, qtd): altera, exige confirmação
+- listar_abaixo_do_minimo(): só lê, lista paginada
+## Regras de desenho
+Valide tudo no servidor, devolva pouco e legível, marque o que é destrutivo. Remoto precisa de login por usuário, limite de uso e registro.
+## Erro comum
+Oferecer "executar SQL livre". O modelo vira dono do banco, e um texto malicioso também.
+## Exercício
+Qual a diferença entre consultar_saldo e uma ferramenta "consultar_banco(sql)"?
+gab: A primeira tem intenção e limites claros; a segunda permite ler ou destruir qualquer coisa que o acesso alcance.
+ex: Desenhe três ferramentas para um sistema seu.
 
 @aula Seu primeiro servidor em Python
-obj: Criar um servidor MCP simples em Python.
-## Instalação
-Use o SDK oficial de Python do MCP: [oficial]
+obj: Rodar um servidor pequeno e depois dar persistência.
+## Conceito
+Use o SDK oficial. Na versão 2 a classe é MCPServer; muitos tutoriais antigos mostram FastMCP (versão 1).
 ```
 pip install "mcp[cli]"
 ```
-## O servidor
+## Caso real: lista de tarefas
 ```
-from mcp.server.fastmcp import FastMCP
+from mcp.server import MCPServer
 
-mcp = FastMCP("tarefas")
+mcp = MCPServer("tarefas")
 TAREFAS = []
 
 @mcp.tool()
@@ -373,30 +500,65 @@ def listar_tarefas() -> list[str]:
 if __name__ == "__main__":
     mcp.run()
 ```
-## O que acontece
-O nome da função vira o nome da ferramenta, os tipos viram os parâmetros e o texto entre aspas triplas vira a descrição que o Claude lê. [oficial]
-:dica Peça ao Claude Code: "crie um servidor MCP em Python que leia minha planilha de clientes". Ele escreve, você revisa e testa.
-ex: Crie o servidor acima e acrescente uma ferramenta concluir_tarefa.
+O nome da função vira o nome da ferramenta, os tipos viram parâmetros e a docstring vira a descrição.
+## Versão com banco e validação
+```
+import sqlite3
+from mcp.server import MCPServer
+
+mcp = MCPServer("estoque")
+db = sqlite3.connect("estoque.db", check_same_thread=False)
+db.execute("create table if not exists item(codigo text primary key, qtd int)")
+
+@mcp.tool()
+def registrar_saida(codigo: str, qtd: int) -> str:
+    """Baixa qtd unidades do item. Use só após o usuário confirmar."""
+    if qtd <= 0:
+        raise ValueError("qtd deve ser maior que zero")
+    with db:
+        c = db.execute("update item set qtd = qtd - ? where codigo = ? and qtd >= ?",
+                       (qtd, codigo, qtd))
+    if c.rowcount == 0:
+        raise ValueError("item inexistente ou saldo insuficiente")
+    return "saída registrada"
+
+if __name__ == "__main__":
+    mcp.run()          # remoto: mcp.run(transport="streamable-http")
+```
+## Erro comum
+Usar print para depurar em stdio: corrompe o protocolo. Escreva em stderr.
+## Exercício
+Por que o UPDATE tem "and qtd >= ?"?
+gab: Para não deixar saldo negativo, conferindo e baixando na mesma operação.
+ex: Acrescente uma ferramenta de consulta e teste com código inexistente.
 
 @aula Testar e conectar
-obj: Testar o servidor e conectá-lo ao Claude Code e ao app.
-## Testar com o Inspector
-O {MCP Inspector} é uma ferramenta oficial que abre uma tela para chamar as ferramentas do seu servidor e ver as respostas, sem precisar do Claude. [oficial]
+obj: Testar o servidor antes de ligá-lo ao Claude.
+## Conceito
+O {MCP Inspector} chama as ferramentas sem o modelo.
 ```
 npx @modelcontextprotocol/inspector python servidor.py
 ```
-## Conectar ao Claude Code
+Depois conecte ao Claude Code; /mcp mostra o status.
 ```
 claude mcp add tarefas -- python servidor.py
 ```
-Dentro do Claude Code, /mcp mostra os servidores conectados e o status. [oficial]
-## Conectar ao app
-Servidores locais entram pelo app de desktop. Servidores remotos (HTTP) podem ser adicionados como conector personalizado, conforme o plano. [oficial]
-:cuidado Um servidor remoto exposto na internet precisa de autenticação. Nunca publique um servidor que acesse dados sensíveis sem proteção.
-ex: Conecte seu servidor ao Claude Code e peça "adicione três tarefas e liste todas".
+Para a equipe ou para um servidor remoto:
+```
+claude mcp add --scope project estoque -- python servidor.py
+claude mcp add --transport http loja https://exemplo.com/mcp
+```
+No app, servidor local entra pelo app de computador; remoto, como conector personalizado.
+## Quatro testes
+Função sozinha; Inspector com entrada inválida; 10 pedidos reais para ver se o Claude escolhe a ferramenta certa; acesso sem credencial e com texto malicioso nos dados.
+## Erro comum
+Guardar segredo no .mcp.json, que vai para o repositório.
+## Exercício
+O Claude chama a ferramenta errada. O que olhar primeiro?
+gab: Nomes e descrições: se duas parecem servir para o mesmo, deixe clara a fronteira.
+ex: Conecte, peça três operações e confira o banco.
 
 @links
-yt: criar servidor MCP Python
-yt: MCP Inspector tutorial
+v: Servidor MCP em Python passo a passo (português; pode usar o SDK antigo)|https://www.youtube.com/watch?v=GpY41sPt5hA
 doc: Construir um servidor MCP (oficial)|https://modelcontextprotocol.io/docs/develop/build-server
 doc: MCP no Claude Code (oficial)|https://code.claude.com/docs/en/mcp

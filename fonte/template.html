@@ -81,7 +81,7 @@ nav a.l .ck{flex:none;width:16px;color:var(--soft)}nav a.l.done .ck{color:var(--
 .map svg{width:100%;height:100%;display:block}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;cursor:pointer}
 .btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:1180px;margin:0 auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;max-width:1180px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:10px;transition:transform .2s}
 .card:hover{transform:translateY(-3px)}
 .card h2{margin:0;font-size:22px;line-height:1.15}.card p{margin:0;color:var(--soft);font-size:15.5px;flex:1}
@@ -115,6 +115,8 @@ nav a.l .ck{flex:none;width:16px;color:var(--soft)}nav a.l.done .ck{color:var(--
 .g{border:0;background:none;padding:0;color:inherit;text-decoration:underline dotted var(--mag) 2px;text-underline-offset:4px;cursor:help;font:inherit}
 .ex{margin:34px 0 20px;border:2px dashed var(--c,var(--mag));border-radius:14px;padding:16px 18px}
 .ex b{display:block;margin-bottom:4px}
+.gab{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:20px 0;background:var(--card)}
+.gab summary{cursor:pointer;font-weight:800}
 .done-b{margin:10px 0 28px}.done-b.on{background:var(--mag);color:#fff}
 .pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--line);padding-top:18px}
 .pn a{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);font-size:15px}
@@ -247,7 +249,7 @@ function markNav(id) {
 const foot = '<footer>Desenvolvido por Josué Silveira</footer>';
 const mapSVG = () => {
   const c = D.trilhas.map(t => t.c);
-  return `<svg viewBox="0 0 640 440" role="img" aria-label="Mapa das três trilhas do curso">
+  return `<svg viewBox="0 0 640 440" role="img" aria-label="Mapa das quatro trilhas do curso">
   <path d="M0 0H640V440H0Z" fill="var(--sea)"/>
   <path d="M60 440 C40 330 90 250 170 210 C250 170 280 90 380 70 C480 50 600 90 640 60 V440Z" fill="var(--bg)"/>
   <g fill="none" stroke="var(--brown)" stroke-opacity=".45" stroke-width="1.4">
@@ -256,10 +258,11 @@ const mapSVG = () => {
   <path d="M110 420 C150 340 230 330 270 280 S360 200 470 150" fill="none" stroke="${c[0]}" stroke-width="7" stroke-linecap="round"/>
   <path d="M250 430 C280 370 330 350 370 300 S430 200 470 150" fill="none" stroke="${c[1]}" stroke-width="7" stroke-linecap="round" stroke-dasharray="14 10"/>
   <path d="M420 430 C430 360 520 330 540 270 S500 190 470 150" fill="none" stroke="${c[2]}" stroke-width="7" stroke-linecap="round" stroke-dasharray="3 11"/>
-  ${[[270,280,c[0]],[370,300,c[1]],[540,270,c[2]],[180,350,c[0]],[320,360,c[1]],[470,350,c[2]]].map(([x,y,k]) => `<circle cx="${x}" cy="${y}" r="9" fill="var(--bg)" stroke="${k}" stroke-width="4"/>`).join('')}
+  <path d="M580 430 C600 340 640 300 600 230 S540 160 470 150" fill="none" stroke="${c[3]}" stroke-width="7" stroke-linecap="round" stroke-dasharray="20 8 4 8"/>
+  ${[[270,280,c[0]],[370,300,c[1]],[540,270,c[2]],[180,350,c[0]],[320,360,c[1]],[470,350,c[2]],[603,335,c[3]],[588,215,c[3]]].map(([x,y,k]) => `<circle cx="${x}" cy="${y}" r="9" fill="var(--bg)" stroke="${k}" stroke-width="4"/>`).join('')}
   <circle cx="470" cy="150" r="16" fill="var(--ink)"/><path d="M470 150V100L506 112L470 124" fill="var(--mag)"/>
   <g font-family="Overpass,sans-serif" font-weight="800" font-size="19" fill="var(--ink)">
-  <text x="30" y="40">1 Prompt</text><text x="30" y="68" fill="${c[1]}">2 Ferramentas</text><text x="30" y="96" fill="${c[2]}">3 Construir</text>
+  <text x="30" y="40">1 Prompt</text><text x="30" y="68" fill="${c[1]}">2 Ferramentas</text><text x="30" y="96" fill="${c[2]}">3 Construir</text><text x="30" y="124" fill="${c[3]}">4 Especialista</text>
   <text x="512" y="96" font-size="16">Agente</text></g>
   </svg>`;
 };
@@ -267,7 +270,7 @@ function home() {
   const next = A.find(r => !done.has(r.a.id));
   return `<section class="hero"><div>
     <h1>Do primeiro prompt ao seu próprio agente</h1>
-    <p>${A.length} aulas práticas em 3 trilhas para usar o Claude como um especialista: pedir bem, conectar seus apps, criar skills e construir automações.</p>
+    <p>${A.length} aulas práticas em ${D.trilhas.length} trilhas, do primeiro pedido à arquitetura de IA: contexto, agentes, grafos, modelos locais e evals.</p>
     <div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn" href="#${next ? next.a.id : A[0].a.id}">${done.size ? 'Continuar de onde parei' : 'Começar a primeira aula'}</a>
     <a class="btn alt" href="#prompts">Ver prompts</a></div>
   </div><div class="map">${mapSVG()}</div></section>
@@ -290,7 +293,7 @@ function modulo(t, n, m) {
   return `<div class="read" style="--c:${t.c}"><div class="crumb"><a href="#${t.id}">${esc(t.t)}</a>›<span>${esc(n.t)}</span></div>
   <h1>${esc(m.t)}</h1><p>${esc(m.intro)}</p><h3>Aulas</h3><ul class="list">${m.aulas.map(aulaRow).join('')}</ul>
   <h3>Para aprofundar</h3><div class="links">
-  ${m.links.map(l => `<a href="${esc(l.u)}" target="_blank" rel="noopener">${l.k === 'yt' ? '▶ Vídeos: buscar “' + esc(l.t) + '” no YouTube' : '↗ ' + esc(l.t)}</a>`).join('')}
+  ${m.links.map(l => `<a href="${esc(l.u)}" target="_blank" rel="noopener">${l.k === 'yt' ? '▶ Vídeos: buscar “' + esc(l.t) + '” no YouTube' : (l.k === 'v' ? '▶ ' : '↗ ') + esc(l.t)}</a>`).join('')}
   </div></div>${foot}`;
 }
 let PA = store.get('mc-proj', {});
@@ -356,6 +359,7 @@ function aula(r) {
   const {a, m, n, t, i} = r, p = A[i - 1], x = A[i + 1], on = done.has(a.id);
   return `<article class="read" style="--c:${t.c}"><div class="crumb"><a href="#${t.id}">${esc(t.t)}</a>›<span>${esc(n.t)}</span>›<a href="#${m.id}">${esc(m.t)}</a></div>
   <h1>${esc(a.t)}</h1><div class="obj"><b>Objetivo</b>${a.obj}</div>${a.html}
+  ${a.gab ? `<details class="gab"><summary>Ver gabarito do exercício</summary>${a.gab}</details>` : ''}
   <div class="ex"><b>✎ Exercício prático</b>${a.ex}</div>
   <button type="button" class="btn done-b ${on ? 'on' : ''}" id="mk">${on ? '✓ Aula concluída' : 'Marcar como concluída'}</button>
   <div class="pn">${p ? `<a href="#${p.a.id}"><small>← Anterior</small>${esc(p.a.t)}</a>` : ''}${x ? `<a class="nx" href="#${x.a.id}"><small>Próxima →</small>${esc(x.a.t)}</a>` : ''}</div>
@@ -399,7 +403,7 @@ const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 $('#q').oninput = e => {
   const q = norm(e.target.value.trim()), R = $('#res');
   if (q.length < 2) { R.hidden = true; $('#nav').hidden = false; return; }
-  const hits = A.filter(r => norm(r.a.t + ' ' + r.a.txt).includes(q)).slice(0, 25);
+  const hits = A.filter(r => norm(r.m.t + ' ' + r.a.t + ' ' + r.a.txt).includes(q)).slice(0, 25);
   const gh = Object.keys(D.glos).filter(k => norm(k + ' ' + D.glos[k]).includes(q)).slice(0, 6);
   R.innerHTML = (hits.length || gh.length ? '' : '<p>Nada encontrado.</p>')
     + hits.map(r => `<a href="#${r.a.id}">${esc(r.a.t)}<small>${esc(r.t.t)} › ${esc(r.m.t)}</small></a>`).join('')

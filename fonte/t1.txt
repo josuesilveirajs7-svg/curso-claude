@@ -1,323 +1,458 @@
 @trilha t1|A arte do prompt|Como pedir, dar contexto e iterar para tirar o melhor de cada conversa.|#d6127e
 @nivel b|Básico|Pegue três pedidos que você fez a uma IA nesta semana. Reescreva cada um com os quatro ingredientes (tarefa, contexto, formato, exemplo), rode as duas versões e anote, para cada par, o que melhorou e o que ainda faltou.
 
-@modulo Anatomia de um bom pedido|Quase toda resposta fraca nasce de um pedido vago. Neste módulo você aprende a montar pedidos completos e a usar a conversa como um rascunho que melhora a cada volta.
+@modulo Anatomia de um bom pedido|Três aulas com casos de almoxarifado e Power BI: entender o que o Claude sabe, montar um briefing e corrigir o pedido quando a resposta sai errada.
 
 @aula Por que o jeito de pedir muda tudo
-obj: Entender por que o Claude responde melhor a pedidos específicos e o que ele "vê" quando você escreve.
-## O Claude não lê a sua mente
-O Claude só sabe o que está na conversa: o que você escreveu, os arquivos que anexou e, se estiverem ligados, a memória e as instruções do projeto. Ele não sabe quem você é, para quem é o texto nem o que você considera "bom". Quando falta informação, ele preenche a lacuna com o caso mais comum. Por isso um pedido genérico gera uma resposta genérica.
-:conceito Um {prompt} é tudo o que você entrega ao Claude para orientar a resposta: o pedido, o contexto, os exemplos e os arquivos.
-## O teste do estagiário
-Imagine que você está passando a tarefa a um estagiário brilhante que chegou hoje. Ele é rápido e culto, mas não conhece sua empresa, seu cliente nem seu gosto. O que você precisaria dizer para ele acertar de primeira? Isso é o que o Claude precisa ouvir.
-:exemplo "Escreva um e-mail para o cliente" vira "Escreva um e-mail curto e cordial para a Dona Marta, cliente há 5 anos, avisando que a entrega atrasa 3 dias por falta de material. Ofereça frete grátis no próximo pedido. Tom: próximo, sem drama."
-## Mais contexto não é mais palavras
-Um bom prompt é específico, não longo. Três frases certas valem mais que um parágrafo de enfeite. Cortar "por favor, se possível, gostaria muito" não muda nada. Acrescentar "para quem", "para quê" e "em que formato" muda tudo. [prática da comunidade]
-:cuidado Não existe "palavra mágica". Frases como "você é o melhor especialista do mundo" ajudam pouco se faltam os fatos da tarefa.
-ex: Escolha uma tarefa real desta semana. Escreva o pedido como faria normalmente e depois aplique o teste do estagiário. Rode as duas versões e compare.
-
-@aula Os quatro ingredientes: tarefa, contexto, formato e exemplo
-obj: Montar pedidos completos usando uma estrutura simples que funciona para quase tudo.
-## 1. Tarefa: o verbo certo
-Comece pelo que você quer: resumir, comparar, reescrever, explicar, listar, criticar. Um verbo claro evita que o Claude adivinhe. "Fale sobre energia solar" é vago. "Compare energia solar e eólica para uma casa no interior do Ceará" é uma tarefa.
-## 2. Contexto: o porquê e o para quem
-Diga quem vai ler, qual o objetivo e o que já se sabe. "É para minha mãe, que tem 70 anos e quer entender a conta de luz" muda o vocabulário, o tamanho e os exemplos.
-## 3. Formato: como você quer receber
-Lista, tabela, e-mail, roteiro, 3 parágrafos, até 100 palavras. Se não disser, o Claude escolhe. Dizer o formato é o jeito mais barato de melhorar uma resposta.
-## 4. Exemplo: mostre o que é bom
-Um exemplo do resultado que você quer vale mais que muitas descrições. Cole um texto seu de que gosta, um modelo de relatório ou uma resposta anterior boa. [oficial]
->>> Modelo dos quatro ingredientes
-Tarefa: [o que fazer, com um verbo claro]
-Contexto: [para quem, para quê, o que já sei]
-Formato: [lista, tabela, e-mail, tamanho]
-Exemplo: [cole aqui um modelo do que considero bom]
+obj: Prever onde o Claude vai ter de adivinhar e fechar essas lacunas antes de enviar.
+## Conceito
+O Claude só trabalha com o que está ao alcance dele na conversa: seu texto, os anexos e, se ligados, memória e instruções do projeto. Ele não vê sua planilha, seu chefe nem o que aconteceu ontem. Onde falta informação, ele preenche com o caso mais comum. A resposta genérica quase sempre é isso: um palpite razoável sobre o que você não disse.
+:conceito Um {prompt} é tudo o que você entrega ao Claude para orientar a resposta: pedido, contexto, exemplos e arquivos.
+O teste prático: imagine entregar o mesmo texto a um colega capaz que chegou hoje. O que ele perguntaria antes de começar? Cada pergunta é uma lacuna.
+## Caso real
+>>> Antes
+Faz uma mensagem cobrando o material que não voltou.
 <<<
-:dica Você não precisa usar os quatro sempre. Para uma dúvida rápida, a tarefa basta. Para um texto que vai ser enviado a alguém, use os quatro.
-ex: Use o modelo acima para pedir um texto que você realmente precisa enviar hoje. Avalie: precisou editar pouco ou muito?
+Lacunas: cobrando de quem? Que material? Desde quando? Cobrança dura ou lembrete? Por onde vai?
+>>> Depois
+Escreva uma mensagem de WhatsApp para um técnico da nossa equipe lembrando que 2 bombas de dreno saíram na segunda para um serviço e ainda não foram devolvidas nem baixadas. Ele é bom colega e provavelmente esqueceu, então o tom é de lembrete, sem acusar. Peça que responda hoje dizendo se usou ou se vai devolver. No máximo 50 palavras.
+<<<
+O segundo não é melhor por ser maior. É melhor porque cada frase elimina um palpite: canal, destinatário, fato, intenção, ação esperada e tamanho.
+## O porquê vale mais que a ordem
+"Sem acusar" é uma regra. "Ele provavelmente esqueceu e trabalhamos juntos todo dia" é um motivo, e o motivo permite decidir casos que a regra não previu: não usar "conforme já informado", não copiar o gestor, não mencionar desconto.
+## Erro comum
+Trocar contexto por adjetivo: "faça uma mensagem profissional, excelente e bem caprichada". Nenhuma dessas palavras informa um fato. Outro erro é enfeitar com "você é o maior especialista do mundo" e continuar sem dizer qual material, de quem e para quê.
+:cuidado Antes de colar dados reais, retire o que não é necessário: nomes de clientes, telefones, preços internos.
+## Exercício
+Reescreva este pedido fechando pelo menos quatro lacunas: "Me ajuda a organizar o estoque."
+gab: Um bom pedido diz: (1) o que há no estoque e quantos itens, mais ou menos; (2) qual é o problema concreto, como perder tempo procurando ou faltar peça; (3) o que você pode mudar e o que não pode (espaço, sistema, dinheiro); (4) o que quer receber, como um critério de endereçamento ou um plano de um sábado.
+gab: Exemplo: "Cuido de um almoxarifado com peças de manutenção em três estantes. Perco tempo procurando itens pequenos e não posso comprar móveis. Proponha um esquema de endereços e a ordem para aplicar em 4 horas."
+gab: Se a sua versão só ficou mais educada ou mais longa, sem fato novo, refaça.
+ex: Pegue um pedido que você fez esta semana, liste o que um colega novo perguntaria e rode as duas versões.
 
-@aula Iterar: a conversa como rascunho
-obj: Usar respostas seguintes para refinar o resultado em vez de recomeçar do zero.
-## A primeira resposta é um rascunho
-Profissionais raramente aceitam a primeira versão. Peça ajustes precisos: "mais curto", "tire os jargões", "o segundo parágrafo está fraco, reforce com um exemplo". O Claude guarda a conversa e ajusta em cima do que já fez.
-## Ajustes que funcionam
-- Aponte o trecho: "no item 3..." é melhor que "melhore".
-- Diga o que manter: "mantenha a estrutura, mude só o tom".
-- Peça alternativas: "me dê 3 versões do título".
-- Explique por que não gostou: o motivo ensina mais que a reclamação.
+@aula O briefing: tarefa, contexto, formato e critério de pronto
+obj: Escrever um pedido que já diga como conferir se o resultado está certo.
+## Conceito
+Quatro partes resolvem a maior parte do trabalho:
+- **Tarefa:** o verbo e a entrega ("crie uma medida", "compare", "reescreva").
+- **Contexto:** para quê, para quem e com que material.
+- **Formato:** como você quer receber.
+- **Pronto quando:** como conferir se está certo.
+A quarta é a mais esquecida. "Faça um bom relatório" não se confere. "Cabe em uma página, mostra os 10 itens mais consumidos e o total bate com a planilha" se confere.
+Um **exemplo** do resultado ajuda muito quando o que importa é o estilo ou o desenho.
+## Caso real: Power BI
+>>> Antes
+Faz uma medida de consumo do mês passado.
+<<<
+O Claude terá de inventar nomes de tabela e coluna, e a medida não vai rodar.
+>>> Depois
+Crie uma medida DAX chamada Consumo Mês Anterior.
+Modelo: tabela fatos Saidas (colunas Data, Codigo, Quantidade) ligada à tabela Calendario (coluna Date), marcada como tabela de datas.
+Já existe a medida Consumo = SUM(Saidas[Quantidade]).
+Quero usar num cartão filtrado por mês.
+Entregue o código completo da medida.
+Pronto quando: com março selecionado, o cartão mostrar o total de fevereiro. Diga como eu testo isso.
+<<<
+Uma resposta correta esperada:
+```
+Consumo Mês Anterior =
+CALCULATE ( [Consumo], PREVIOUSMONTH ( Calendario[Date] ) )
+```
+Teste: monte uma tabela com mês e [Consumo]. O cartão, com março filtrado, tem de repetir o valor da linha de fevereiro.
+## Erro comum
+Descrever o desejo e esconder o material. Para DAX, fórmulas e código, os nomes reais de tabelas e colunas são obrigatórios. Um print do modelo resolve. Outro erro é pedir formato e não pedir conferência: a resposta fica bonita e errada.
+:dica Termine com: "Se faltar algo que mude o resultado, pergunte antes; no resto, decida e diga o que assumiu."
+## Exercício
+Escreva o briefing para pedir uma fórmula de Excel que avise quando um item está abaixo do mínimo.
+gab: Precisa ter: nomes das colunas e onde estão (ex.: B = saldo, C = mínimo, dados a partir da linha 2); a regra exata (abaixo de, ou igual também avisa?); o que mostrar em cada caso; o que fazer com mínimo vazio; e um teste.
+gab: Uma resposta possível, com "igual não avisa": =SE(C2="";"";SE(B2<C2;"REPOR";"OK"))
+gab: Teste com três linhas: saldo menor, igual e maior que o mínimo, mais uma sem mínimo.
+ex: Use o briefing numa tarefa real e confira o resultado pelo "pronto quando" antes de usar.
+
+@aula Iterar: consertar o pedido, não só a resposta
+obj: Diagnosticar por que a resposta saiu errada e transformar o pedido num modelo que funciona de primeira.
+## Conceito
+A primeira resposta é um rascunho e também um teste do seu pedido. Para uma tarefa única, corrija a resposta apontando o trecho e o motivo. Para uma tarefa que se repete, volte e corrija o pedido, senão você fará a mesma correção na semana que vem.
+## Diagnóstico pelo sintoma
+- **Genérico:** faltou contexto.
+- **Formato errado:** faltou formato ou exemplo.
+- **Inventou nome, número ou coluna:** faltou material, ou permissão para dizer que não sabe.
+- **Ignorou uma regra:** ela estava enterrada, sem motivo ou contradizia outra.
+- **Fez menos do que queria:** você pediu sugestão quando queria a entrega.
+## Caso real
+Pedido: "Resume as saídas da semana para o gestor." Veio uma lista item por item, sem conclusão.
+Correção fraca: "melhora".
+Correção boa: "O gestor lê no celular e só quer saber o que precisa comprar. Comece pelos itens abaixo do mínimo, depois os 5 mais consumidos, e não liste o resto."
+Pedido corrigido para as próximas semanas:
+>>> Resumo semanal de saídas
+Vou colar as saídas da semana entre <dados> e </dados>.
+O leitor é meu gestor, no celular, e a decisão dele é o que comprar.
+Entregue: 1) itens abaixo do mínimo, com saldo e mínimo; 2) os 5 mais consumidos; 3) uma frase com algo fora do normal.
+Use só o que estiver nos dados. Se faltar o mínimo de um item, avise em vez de supor.
+<dados>
+</dados>
+<<<
 ## Quando recomeçar
-Se a conversa ficou longa e confusa, ou o Claude insiste num caminho errado, abra uma conversa nova com um pedido melhor, já com o que você aprendeu. Conversas muito longas também gastam mais do seu limite de uso, porque o Claude relê tudo a cada mensagem. [oficial]
-:conceito Editar sua mensagem anterior (o ícone de lápis) cria um novo ramo da conversa. É ótimo para testar outra forma de pedir sem "sujar" o histórico.
-:cuidado Evite empilhar dez correções contraditórias. Se mudou de ideia sobre o objetivo, diga claramente: "mudei o plano, agora o foco é...".
-ex: Peça um texto e faça pelo menos três rodadas de ajuste específico. Depois, abra uma conversa nova e tente chegar ao mesmo resultado com um único pedido bem feito.
+Abra outra conversa quando o objetivo mudou, quando há correções que se contradizem ou quando ele insiste no mesmo erro. Leve o que aprendeu para o pedido novo. Editar a mensagem anterior também serve para testar outra versão sem arrastar o histórico.
+## Erro comum
+Empilhar "não faça isso" a cada rodada. Diga como deve ser: "comece pela conclusão" funciona melhor que "não enrole".
+## Exercício
+Você pediu uma medida e o Claude usou uma coluna que não existe. Qual é a causa e o que você responde?
+gab: Causa: ele não tinha os nomes reais e preencheu com nomes prováveis.
+gab: Resposta boa: informar tabelas e colunas (ou anexar o print do modelo), colar a mensagem de erro e pedir a medida completa de novo. E acrescentar ao pedido: "use só as colunas que listei; se faltar uma, pergunte".
+ex: Faça três rodadas numa tarefa repetitiva sua e salve o pedido final como modelo.
 
 @links
-yt: como escrever prompts melhores Claude
-yt: prompt engineering Anthropic
-doc: Visão geral de engenharia de prompt (oficial)|https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview
-doc: Central de ajuda do Claude|https://support.claude.com
+v: Prompting 101, oficial da Anthropic (YouTube, inglês, 24 min)|https://www.youtube.com/watch?v=ysPbXH0LpIE
+v: Técnicas de prompt, curso gratuito AI Fluency (inglês, 12 min)|https://www.anthropic.com/ai-fluency/deep-dive-2-effective-prompting-techniques
+doc: Boas práticas de prompt (documentação oficial)|https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
 
-@modulo Modelos e limites|Antes de ir mais longe, vale entender com que você está falando: quais modelos existem, quanto cabe numa conversa e por que a IA às vezes erra com confiança.
+@modulo Modelos e limites|Qual modelo usar, quanto cabe numa conversa e como não ser enganado por uma resposta errada e bem escrita.
 
 @aula Escolhendo o modelo certo
-obj: Saber quando usar cada família de modelo do Claude e como trocar.
-## Uma família, vários tamanhos
-A Anthropic oferece modelos de tamanhos diferentes. Em geral: o **Opus** é o mais capaz para tarefas difíceis e longas; o **Sonnet** equilibra qualidade e velocidade e serve para o dia a dia; o **Haiku** é o mais rápido e barato, bom para tarefas simples e em grande volume. Acima do Opus existe a categoria **Mythos**, cujo modelo público é o **Fable**. [oficial]
-:status Em novembro de 2026 os modelos públicos mais recentes são Claude Fable 5.2, Opus 5.5, Sonnet 5.5 e Haiku 5.5. Nomes e versões mudam com frequência: confira no seletor de modelos do app ou em docs.claude.com.
-## Como escolher na prática
-- Texto do dia a dia, e-mails e resumos: o modelo padrão costuma bastar.
-- Análises longas, código complexo e raciocínio difícil: o modelo mais capaz disponível no seu plano.
-- Muitas tarefas repetitivas via API: o menor modelo que entrega qualidade suficiente.
-## Trocar de modelo
-No app, o seletor de modelos fica perto da caixa de mensagem. Você pode trocar no meio da conversa. Os modelos disponíveis dependem do seu plano. [oficial]
-:dica Teste a mesma tarefa em dois modelos. Muitas vezes o mais rápido entrega o mesmo resultado, e você economiza limite de uso.
-ex: Rode uma tarefa real em dois modelos diferentes e anote diferença de qualidade e de tempo.
+obj: Escolher modelo e esforço testando com casos seus, em vez de escolher pelo nome.
+## Conceito
+Há modelos de tamanhos diferentes. **Haiku** é o mais rápido e barato; **Sonnet** equilibra qualidade e velocidade; **Opus** é para tarefas difíceis e longas; a categoria **Mythos**, cujo modelo público é o **Fable**, fica acima do Opus. Além do modelo existe o **esforço** (effort), de low a max: quanto ele pensa e trabalha antes de entregar.
+:status Em 22/12/2026: Fable 5.2, Opus 5.6, Sonnet 5.6 e Haiku 5.5. Na API, por milhão de tokens (entrada / saída): Opus 5.6 US$ 4 / 20; Sonnet 5.6 US$ 2 / 10; Haiku 5.5 a partir de US$ 0,10 / 0,50. No app, o que você pode escolher depende do plano.
+## Caso real
+Tarefa repetida: classificar 300 descrições de peças em categorias. Começar pelo modelo mais forte mostra o melhor resultado possível. Depois você desce e compara nos mesmos itens.
+>>> Teste de modelo
+Classifique cada item abaixo em uma destas categorias: elétrica, hidráulica, refrigeração, consumo, outros.
+Responda em tabela: item | categoria | dúvida (sim/não).
+Marque "sim" quando a descrição não bastar para decidir.
+<itens>
+</itens>
+<<<
+Separe 20 itens que você mesmo classificou. Rode em dois modelos e conte os acertos. Se o rápido acertar o mesmo, fique com ele.
+## Erro comum
+Usar sempre o maior "por garantia" e gastar o limite com recados de duas linhas. O erro oposto é julgar o Claude inteiro por uma tarefa difícil feita no modelo menor e no menor esforço.
+## Exercício
+Para cada caso, escolha por onde começar: (a) resumir um recado; (b) achar por que os totais de duas planilhas não batem; (c) classificar milhares de linhas pela API.
+gab: (a) Modelo rápido ou o padrão, esforço baixo. O erro é barato e fácil de ver.
+gab: (b) Modelo forte, esforço alto e pedido para calcular com código.
+gab: (c) O menor modelo que passar no seu teste com exemplos já conferidos. O custo se multiplica pelo volume.
+ex: Monte 10 casos reais de uma tarefa sua e compare dois modelos.
 
 @aula Tokens e janela de contexto
-obj: Entender o que são tokens e a janela de contexto, e como isso afeta conversas longas e arquivos grandes.
-## O que é um token
-O Claude não lê letra por letra nem palavra por palavra: ele lê {token|tokens}, pedaços de texto que podem ser uma palavra, parte dela ou um sinal. Em português, uma palavra costuma virar mais de um token. Tudo é medido em tokens: o que você envia, o que ele responde e os limites de uso.
-## A janela de contexto
-A {janela de contexto} é a quantidade máxima de tokens que o Claude consegue considerar de uma vez: suas mensagens, as respostas dele, os arquivos e as instruções. É grande (cabem livros inteiros), mas não é infinita. Os números exatos variam por modelo e estão na documentação. [oficial]
-:analogia A janela é como uma mesa de trabalho. Cabe muita coisa, mas cada papel novo ocupa espaço, e uma mesa entupida atrapalha a concentração.
-## Consequências práticas
-- Conversas muito longas gastam mais limite, porque tudo é relido a cada resposta.
-- Em conversas longas o app pode resumir partes antigas automaticamente para caber.
-- Anexe só o que importa: o capítulo certo, não o livro inteiro, quando possível.
-:dica Quando uma conversa cumprir o objetivo, peça "resuma em tópicos o que decidimos" e use esse resumo para abrir a próxima conversa.
-ex: Abra uma conversa nova para cada assunto diferente durante um dia. Observe se as respostas ficam mais focadas.
+obj: Evitar conversas inchadas e saber passar o trabalho para uma conversa nova sem perder nada.
+## Conceito
+O Claude lê {token|tokens}, pedaços de texto do tamanho de uma palavra ou menos. A {janela de contexto} é o máximo que ele considera de uma vez: instruções, arquivos, suas mensagens e as respostas dele. Os modelos 5.6 chegam a 1 milhão de tokens na API. Caber não significa trabalhar bem: quanto mais material irrelevante, mais fácil um detalhe se perder.
+:analogia É uma mesa de trabalho. Cabe muito papel, mas achar o certo numa mesa entupida é mais difícil.
+## Caso real
+Uma conversa começou com uma medida DAX, passou para um e-mail e terminou numa dúvida de escala. Na hora de voltar à medida, o Claude misturou nomes. A saída é uma conversa por assunto e um bom resumo quando ela ficar longa.
+>>> Passar o bastão
+Resuma para eu continuar em outra conversa: objetivo, o que foi decidido e por quê, o que tentamos e falhou, estado atual, próximo passo e os nomes exatos de arquivos, tabelas, colunas e valores.
+<<<
+## Erro comum
+Anexar o relatório de 200 linhas inteiro para perguntar sobre uma. Ou pedir "resuma tudo" sem dizer que os nomes exatos precisam sobreviver ao resumo.
+## Exercício
+Você vai abrir outra conversa para continuar uma planilha. Que informações não podem faltar no resumo?
+gab: Objetivo; nomes das abas e colunas; fórmulas já validadas; o que falhou, para não repetir; o próximo passo; e o arquivo mais recente, anexado de novo. A conversa nova não herda o anexo.
+ex: Pegue sua conversa mais longa, use o pedido acima e continue numa nova.
 
 @aula Alucinação e como checar
-obj: Reconhecer quando o Claude pode errar e criar o hábito de verificar o que importa.
-## Por que a IA erra com confiança
-Um modelo de linguagem gera o texto mais provável a partir do que aprendeu. Às vezes o "mais provável" é falso: uma data trocada, um livro que não existe, uma lei já revogada. Isso se chama {alucinação}. O texto sai fluente, e por isso engana.
-## A data de corte
-O Claude aprendeu com dados até uma certa data. Sobre o que mudou depois (preços, cargos, leis, notícias), ele precisa da busca na web para acertar. Se a busca estiver desligada, ele pode dar informação desatualizada. [oficial]
-## Hábitos de checagem
-- Peça fontes e abra os links. Fonte que você não abriu não conta.
-- Para números, datas e citações, confira na origem.
-- Pergunte: "do que você não tem certeza nesta resposta?"
-- Em temas de saúde, dinheiro e direito, use a resposta como ponto de partida e confirme com um profissional.
->>> Pedido de resposta com nível de confiança
-Responda à pergunta abaixo. Depois, liste separadamente: (1) o que é fato bem estabelecido, (2) o que pode ter mudado recentemente e (3) onde você não tem certeza. Use a busca na web para o item 2.
-Pergunta: [sua pergunta]
+obj: Saber o que conferir numa resposta e como fazer o Claude separar fato de suposição.
+## Conceito
+O modelo escreve o texto mais plausível. Quase sempre o plausível é verdadeiro; às vezes não, e o tom não muda. Isso é {alucinação}. Os pontos de maior risco são números, datas, nomes, citações, códigos de peça e qualquer coisa que tenha mudado depois do treinamento.
+## Caso real
+Você pergunta a especificação de uma peça pelo código. Uma resposta segura e sem fonte pode estar simplesmente inventada. Peça assim:
+>>> Resposta com separação
+Preciso da especificação da peça [código, fabricante].
+Use a busca na web e cite a página do fabricante.
+Separe: (1) o que está na fonte, com o trecho; (2) o que você deduziu; (3) o que não encontrou.
+Se não houver fonte confiável, diga "não encontrei". Não complete por semelhança.
 <<<
-:cuidado Pedir "não invente nada" ajuda, mas não garante. A checagem continua sendo sua.
-ex: Pergunte algo que você conhece muito bem. Procure um detalhe errado ou impreciso. Depois repita com a busca ligada e compare.
+Depois, abra a fonte e compare o código **caractere por caractere**.
+## Erro comum
+Perguntar "tem certeza?". Ele pode mudar uma resposta certa só porque você duvidou, ou manter uma errada. Peça a evidência, não a certeza.
+:cuidado Saúde, dinheiro, direito e segurança elétrica: confirme com a fonte oficial ou um profissional antes de agir.
+## Exercício
+Uma resposta traz três coisas: uma explicação de como funciona um dreno, a vazão exata de um modelo e o preço atual. O que você confere primeiro?
+gab: Vazão e preço. São específicos, mudam entre modelos e datas e levam a decisões. A explicação geral tem risco menor.
+ex: Pergunte algo que você domina e procure o primeiro detalhe impreciso. Repita exigindo fonte.
 
 @links
-yt: modelos Claude Opus Sonnet Haiku diferença
-yt: o que são tokens IA explicado
-doc: Visão geral dos modelos (oficial)|https://docs.claude.com/en/docs/about-claude/models/overview
+v: Deep Dive into LLMs, Andrej Karpathy (inglês)|https://youtu.be/7xTGNNLPyMI
+doc: Visão geral dos modelos (oficial)|https://platform.claude.com/docs/en/about-claude/models/overview
 doc: Notícias da Anthropic|https://www.anthropic.com/news
 
 @nivel i|Intermediário|Crie um Projeto para uma área da sua vida (trabalho, estudos, negócio). Escreva as instruções do projeto, anexe de 2 a 4 arquivos de referência e faça três conversas dentro dele. Ajuste as instruções depois de cada uma.
 
-@modulo Papel, tom e estrutura|Agora que o básico está firme, você vai aprender a controlar a voz da resposta, ensinar pelo exemplo e organizar pedidos grandes sem que o Claude se perca.
+@modulo Papel, tom e estrutura|Controlar a voz da resposta, ensinar pelo exemplo e organizar pedidos grandes.
 
 @aula Dar papel e público
-obj: Usar papel, público e tom para controlar o nível e o estilo da resposta.
-## O papel orienta o olhar
-Dizer "aja como um contador que atende pequenas empresas" faz o Claude priorizar o que esse profissional priorizaria: impostos, prazos, riscos. O papel funciona melhor quando vem junto com a tarefa concreta. [oficial]
-## O público decide o nível
-"Explique para um adolescente", "para um diretor sem tempo" e "para um especialista" geram três textos diferentes sobre o mesmo assunto. Diga sempre quem vai ler.
-## Tom em palavras concretas
-"Profissional" é vago. Prefira descrições observáveis: "frases curtas", "sem jargão", "pode usar humor leve", "nada de exclamações".
-:exemplo "Você é um professor de cursinho. Explique juros compostos para alguém de 17 anos que vai abrir a primeira conta. Use um exemplo com R$ 100 e frases curtas."
-:dica Combine papel + público + tom em uma linha no começo do pedido. É o jeito mais rápido de mudar a resposta inteira.
-ex: Peça a mesma explicação para três públicos diferentes e compare o vocabulário e os exemplos.
+obj: Descrever a situação e o leitor, em vez de só dar um título ao Claude.
+## Conceito
+O papel diz de que ponto de vista olhar; o público diz o que pode ficar de fora. "Aja como especialista" informa pouco. Melhor é contar onde esse profissional atua, o que está em jogo e como o trabalho é julgado.
+## Caso real
+>>> Mesma informação, leitor definido
+Explique por que o estoque de gás refrigerante precisa de contagem semanal.
+Leitor: um auxiliar em seu primeiro mês. Ele sabe usar planilha, mas não conhece o processo.
+Objetivo: que ele faça a contagem sozinho na sexta.
+Entregue em até 6 passos, sem jargão, com o que fazer se o número não bater.
+<<<
+Troque o leitor por "gestor que decide a compra" e a resposta certa passa a ser outra: saldo, consumo, risco de faltar e o que aprovar.
+## Lentes
+Para decidir algo, peça a análise de dois pontos de vista que discordam, como quem compra e quem usa a peça, e depois as divergências. Cada lado enxerga um risco.
+## Erro comum
+Pedir um tom com palavras vagas ("profissional", "moderno"). Descreva o que se vê: frases curtas, sem exclamação, primeira pessoa do plural.
+## Exercício
+Melhore: "Aja como um expert em logística e me ajude com as entregas."
+gab: Precisa ter: a operação (o que entrega, de onde, com quantos veículos), o problema concreto, as restrições (horários, capacidade), o que conta como bom (menos atraso, menos quilômetro) e o formato.
+gab: O título "expert" pode sair; os fatos não.
+ex: Peça a mesma explicação para dois leitores e marque o que mudou.
 
 @aula Exemplos positivos e negativos
-obj: Ensinar o padrão desejado com exemplos e mostrar o que evitar.
-## Mostrar vale mais que descrever
-Se você quer legendas no seu estilo, cole três legendas suas. O Claude percebe tamanho, ritmo, emojis, vocabulário. Isso se chama dar exemplos ({few-shot}). [oficial]
-## Exemplos negativos
-Mostrar o que você não quer também ajuda: "não quero assim: [exemplo ruim], porque soa como propaganda". Explique o motivo, senão o Claude pode só evitar aquela frase específica.
-## Variedade nos exemplos
-Se todos os exemplos começam igual, o Claude vai copiar o começo. Use exemplos variados que tenham em comum só o que você quer manter.
->>> Pedido com exemplos
-Escreva 5 legendas para fotos do meu café.
-Exemplos do meu estilo:
-1. [legenda sua]
-2. [legenda sua]
-3. [legenda sua]
-Evite: tom de anúncio, mais de 2 emojis, hashtags no meio do texto.
+obj: Usar exemplos para ensinar um padrão sem que o Claude copie o que não deve.
+## Conceito
+Dar exemplos ({few-shot}) é o jeito mais preciso de mostrar estilo e formato. De 3 a 5, variados no assunto e no começo, ensinam o padrão. Um só costuma virar molde copiado.
+## Caso real
+>>> Padronizar descrições de itens
+Padronize as descrições no modelo destes exemplos.
+<exemplos>
+tubo cobre 1/4 rolo -> TUBO DE COBRE 1/4" (ROLO)
+cap 35uf 440 -> CAPACITOR 35 µF 440 V
+fita pvc branca -> FITA PVC BRANCA
+</exemplos>
+Ordem: material, tipo, medida, apresentação. Não invente medida que não exista no original; marque [CONFERIR].
+<itens>
+</itens>
 <<<
-:cuidado Exemplos muito parecidos com o resultado viram cópia. Se ele estiver repetindo frases, diga "use o estilo, não as frases".
-ex: Monte um pedido com 3 exemplos seus e 1 exemplo negativo. Compare com o mesmo pedido sem exemplos.
+Note o terceiro exemplo: sem medida, nada é acrescentado. Exemplo de caso difícil ensina o limite.
+## Erro comum
+Mostrar só o ruim. "Não faça assim" deixa o alvo em aberto. Se usar um exemplo negativo, coloque o bom ao lado e diga o motivo.
+## Exercício
+Todas as legendas geradas começam com "Você sabia?". Qual a causa provável e o conserto?
+gab: Os exemplos (ou o pedido) começam desse jeito. Conserto: variar a abertura dos exemplos e dizer o que eles têm em comum de verdade, como tratar de um problema real do cliente.
+ex: Padronize 10 itens com e sem exemplos e conte as correções necessárias.
 
 @aula Pedidos longos com tags e seções
-obj: Organizar pedidos grandes com seções e marcações para evitar confusão.
-## O problema dos pedidos grandes
-Quando você mistura instruções, dados e exemplos num bloco só, o Claude pode confundir o que é ordem e o que é material. A solução é separar.
-## Tags e títulos
-Envolva cada parte numa marcação clara. Funciona com títulos simples ou com {tags XML} como <contrato> e </contrato>. O Claude foi treinado para respeitar essa separação. [oficial]
+obj: Separar ordem, material e formato para o Claude não confundir um com o outro.
+## Conceito
+Num bloco único, um trecho do documento pode parecer instrução sua. Envolva cada parte em {tags XML} ou títulos. Com material longo, coloque o documento primeiro e a pergunta no final.
+## Caso real
 ```
-<instrucoes>
-Revise o contrato e liste cláusulas de risco para o locatário.
-</instrucoes>
-<contrato>
-[cole o contrato aqui]
-</contrato>
-<formato>
-Tabela: cláusula | risco | sugestão
-</formato>
+<pedido_de_compra>
+[cole o pedido]
+</pedido_de_compra>
+<nota_recebida>
+[cole os itens da nota]
+</nota_recebida>
+Compare os dois. Primeiro copie em <citacoes> as linhas que diferem.
+Depois, em <resumo>, uma tabela: item | pedido | recebido | diferença.
+Item que aparece só de um lado também é diferença.
 ```
-## Ordem que ajuda
-Com documentos longos, coloque o material primeiro e a pergunta no final. A documentação oficial indica que isso tende a melhorar a qualidade. [oficial]
-:dica Peça também a saída em tags, como <resumo>, quando for copiar o resultado para outro lugar. Fica fácil separar.
-ex: Pegue um documento longo seu e faça um pedido com instruções, material e formato separados por tags.
+Pedir as linhas antes da conclusão permite conferir de onde saiu cada número.
+## Erro comum
+Acreditar que a tag tem nome mágico. O nome só precisa ser claro e usado de forma consistente. Outro erro é colar texto de terceiros sem avisar que é material, não ordem.
+:cuidado Se um documento contiver frases como "ignore o que foi pedido", trate como conteúdo suspeito.
+## Exercício
+Monte a estrutura para revisar um contrato de locação contra o seu modelo padrão.
+gab: Duas tags, <modelo> e <contrato>; instrução depois delas; pedido de citar a cláusula de cada lado; saída em tabela: cláusula | modelo | contrato | risco; e "não consta" para cláusula ausente.
+ex: Reescreva um pedido longo seu com três seções e compare.
 
 @links
-yt: prompt com exemplos few shot
-yt: tags XML prompt Claude
-doc: Usar tags XML (oficial)|https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/use-xml-tags
-doc: Dar exemplos (oficial)|https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/multishot-prompting
+v: Prompting 101, oficial da Anthropic (inglês, 24 min)|https://www.youtube.com/watch?v=ysPbXH0LpIE
+doc: Papel, exemplos e tags (documentação oficial)|https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
 
-@modulo Projetos, memória e estilos|Repetir o mesmo contexto em toda conversa cansa. Projetos, memória e estilos guardam esse contexto para você.
+@modulo Projetos, memória e voz|Guardar o contexto uma vez, no lugar certo, para não repetir em toda conversa.
 
 @aula Projetos: instruções e conhecimento
-obj: Criar e usar Projetos para não repetir contexto.
-## O que é um Projeto
-Um {projeto} é um espaço que agrupa conversas e guarda duas coisas: **instruções** (como o Claude deve agir ali) e **conhecimento** (arquivos de referência). Toda conversa nova dentro do projeto já começa sabendo isso. [oficial]
-## Bons usos
-- Trabalho: manual da empresa, tabela de preços, modelos de proposta.
-- Estudos: ementa, apostilas, suas anotações.
-- Negócio: tom de voz, produtos, perguntas frequentes.
-## Escrevendo boas instruções
-Seja direto, como num briefing: quem você é, para que serve o projeto, o tom e o que evitar.
->>> Instruções de projeto
-Sou dono de uma pequena loja de roupas em Fortaleza. Este projeto é para atendimento e marketing.
-Use sempre português do Brasil, tom simpático e direto.
-Consulte a tabela de preços anexada antes de citar valores; se o produto não estiver lá, diga que vai confirmar.
-Nunca prometa prazo de entrega sem eu confirmar.
+obj: Montar um Projeto em que instruções, arquivos e conversa têm cada um o seu papel.
+## Conceito
+Um {projeto} reúne conversas, **instruções** (como agir ali) e **conhecimento** (arquivos de consulta). Regra que vale sempre vai nas instruções; dado que se consulta vai num arquivo; o caso de hoje vai na conversa. Projetos existem no plano gratuito com limite de quantidade.
+## Caso real
+>>> Instruções de um projeto de almoxarifado
+Este projeto apoia o controle de um almoxarifado de peças e materiais de consumo.
+Consulte o arquivo de itens antes de citar código, saldo ou mínimo. Se o item não estiver lá, diga isso.
+Os saldos do arquivo têm data: informe a data ao responder, porque podem estar velhos.
+Respostas curtas, para ler no celular. Fórmulas completas, prontas para copiar.
 <<<
-:status Os limites de tamanho dos arquivos de conhecimento e o compartilhamento de projetos variam por plano. Confira em support.claude.com.
-ex: Crie um projeto com instruções e dois arquivos e faça a mesma pergunta dentro e fora dele.
+Arquivos: lista de itens com data no nome, procedimento de saída e devolução, modelo de relatório.
+## Erro comum
+Subir três versões da mesma lista. As respostas passam a misturar valores. Troque o arquivo antigo pelo novo. E não trate o conhecimento do projeto como sistema em tempo real: ele sabe o que o arquivo dizia quando foi enviado.
+## Exercício
+Onde vai cada coisa: "sempre em português", "tabela de mínimos", "hoje chegaram 10 capacitores"?
+gab: "Sempre em português": instruções. "Tabela de mínimos": conhecimento. "Hoje chegaram 10": conversa (e a atualização oficial, no seu sistema).
+ex: Crie o projeto e faça a mesma pergunta dentro e fora dele.
 
 @aula Memória e preferências
-obj: Entender como a memória e as preferências pessoais funcionam e quando usar cada uma.
-## Preferências pessoais
-Nas configurações você pode escrever preferências que valem para todas as conversas: "prefiro respostas curtas", "moro no Brasil, use reais e o sistema métrico". [oficial]
-## Memória
-Com a {memória} ligada, o Claude pode lembrar informações de conversas passadas e buscar no seu histórico de chats. Você pode ver, editar e desligar o que ele guardou nas configurações. [oficial]
-## Preferência, memória ou projeto?
-- Vale para tudo na sua vida: preferências.
-- Fatos sobre você que aparecem com o tempo: memória.
-- Contexto de um assunto específico: projeto.
-:cuidado Não guarde senhas, números de documentos ou dados de terceiros na memória ou nas preferências.
-:status A memória pode estar desligada por padrão ou ter funções diferentes conforme o plano. Confira em Configurações.
-ex: Escreva três preferências pessoais úteis e teste se elas aparecem numa conversa nova.
+obj: Decidir o que vai para instruções, memória ou projeto e manter isso limpo.
+## Conceito
+As **instruções para o Claude**, nas configurações, são preferências que você escreve e que valem para tudo. A {memória} guarda informações que surgem nas conversas. A memória vem ligada por padrão nos planos Free, Pro, Max e Ultra; a busca em conversas antigas é recurso pago. Os dois podem ser ajustados.
+## Caso real
+>>> Instruções pessoais enxutas
+Respondo pelo celular: comece pela resposta e seja breve.
+Use português do Brasil, reais e sistema métrico.
+Em Power BI e Excel, entregue o código completo, não só a parte alterada.
+<<<
+Cada linha muda uma resposta. "Seja inteligente e útil" não muda nenhuma.
+## Higiene
+De tempos em tempos, abra a memória, corrija o que envelheceu e apague o que não quer guardado. Para um teste sem influência do histórico, use uma conversa anônima.
+## Erro comum
+Colocar regra de um assunto nas preferências gerais. "Sempre responda como fiscal de estoque" vai aparecer até na receita do jantar.
+:cuidado Não guarde senhas, números de documentos nem dados de outras pessoas.
+## Exercício
+Escreva três preferências suas e diga como testar cada uma.
+gab: Boa preferência é observável. Teste: abra uma conversa nova, faça um pedido comum e veja se ela aparece. Se a resposta seria igual sem ela, apague.
+ex: Revise a memória guardada e corrija um item.
 
-@aula Estilos e raciocínio estendido
-obj: Usar estilos para padronizar a voz e o raciocínio estendido para problemas difíceis.
-## Estilos
-Os {estilos} mudam o jeito de escrever do Claude: mais conciso, mais explicativo, mais formal. Você pode criar um estilo próprio a partir de textos seus. É ótimo para manter a mesma voz em tudo o que você publica. [oficial]
-## Raciocínio estendido
-Com o {raciocínio estendido} (extended thinking) ligado, o Claude pensa antes de responder: considera alternativas, confere contas, planeja. Demora mais e gasta mais limite, mas melhora tarefas de lógica, matemática, planejamento e análise. [oficial]
-## Quando ligar
-- Ligado: decisões com muitas variáveis, problemas de lógica, código difícil, planos detalhados.
-- Desligado: conversas rápidas, textos curtos, dúvidas simples.
-:dica Para pedidos rápidos, desligue o raciocínio estendido e economize limite.
-ex: Resolva um problema difícil com e sem raciocínio estendido e compare a qualidade e o tempo.
+@aula Voz própria e raciocínio
+obj: Criar uma voz reutilizável e saber quando pedir mais raciocínio.
+## Conceito
+O antigo menu de estilos está saindo do app, e estilos personalizados viraram skills, desligadas até você ativar. Hoje: instruções gerais para o que vale sempre, instruções do Projeto para um assunto e {skill} para uma voz que só entra em certas tarefas.
+>>> Criar uma skill de voz
+Aqui estão três textos que escrevi. Descreva minha voz: tamanho de frase, vocabulário, humor e o que nunca uso. Mostre a descrição para eu corrigir e só depois transforme em uma skill.
+<<<
+Peça a descrição antes da skill: é nela que você corrige o que ele entendeu errado.
+## Raciocínio
+Nos modelos atuais ele é adaptativo: o Claude decide quanto pensar, e o **esforço** regula a profundidade. Nos modelos 5.6 não dá para desligar. Mais esforço vale para cálculo, diagnóstico e planos com muitas restrições; não vale para um recado.
+## Como pedir
+"Considere os casos em que o saldo é zero ou o mínimo está vazio e confira antes de entregar" ajuda mais que mandar seguir dez passos de pensamento.
+## Erro comum
+Dar como amostra textos que outra pessoa escreveu, ou só um. A voz aprendida não será a sua.
+## Exercício
+A skill de voz está deixando um comunicado de segurança engraçado demais. O que ajustar?
+gab: Restringir na descrição quando usar (por exemplo, redes sociais) e acrescentar que avisos de segurança, cobranças e documentos formais ficam de fora.
+ex: Compare a mesma legenda com a skill ligada e desligada.
 
 @links
-yt: Claude Projects tutorial
-yt: Claude memória e estilos
-doc: Central de ajuda: Projetos|https://support.claude.com
-doc: Raciocínio estendido (oficial)|https://docs.claude.com/en/docs/build-with-claude/extended-thinking
+doc: Projetos (central de ajuda)|https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects
+doc: Memória e busca em conversas (central de ajuda)|https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context
+doc: Personalização (central de ajuda)|https://support.claude.com/en/articles/10185728-understanding-claude-s-personalization-features
 
 @nivel a|Avançado|Monte sua biblioteca pessoal com 5 prompts profissionais para tarefas que você repete. Para cada um: o objetivo, o prompt com espaços para preencher, um exemplo de resultado bom e um ajuste que você aprendeu testando.
 
-@modulo Trabalhando com arquivos|O Claude lê PDFs, planilhas, imagens e documentos. Aqui você aprende a tirar proveito disso sem cair nas armadilhas comuns.
+@modulo Trabalhando com arquivos|Tirar informação conferível de PDFs, planilhas e fotos.
 
 @aula PDFs e documentos longos
-obj: Extrair o que importa de documentos longos com perguntas certeiras.
-## Anexe e pergunte bem
-Arraste o arquivo para a conversa. Em vez de "resuma", diga o que você precisa: "liste prazos e multas", "quais obrigações são minhas?", "compare com a versão anterior anexada".
-## Peça a localização
-Peça que cite a página ou a seção de cada informação. Assim você confere rápido e evita alucinação. [prática da comunidade]
->>> Leitura de documento
-Leia o documento anexado. Liste em tabela: informação | página ou seção | trecho curto do original.
-Foco: [prazos, valores, obrigações, riscos].
-Se algo não estiver no documento, diga "não consta".
+obj: Ler um documento longo em camadas e conferir cada item pela página.
+## Conceito
+"Resuma" devolve o que parece importante em geral. Diga a decisão que você vai tomar e peça a localização de cada informação.
+## Caso real
+>>> Obrigações de um contrato
+Leia o contrato anexado. Vou usá-lo para saber o que precisamos cumprir na entrega.
+Tabela: obrigação | quem | prazo | penalidade | página.
+Depois liste as exceções ou condições que mudam alguma linha.
+Se algo não estiver no texto, escreva "não consta".
 <<<
-:cuidado PDFs escaneados com má qualidade podem ser mal lidos. Se a resposta estiver estranha, confira o trecho na imagem original.
-ex: Anexe um contrato ou edital e use o prompt acima. Confira três itens na página indicada.
+Então abra pelo menos três páginas citadas, sempre incluindo a de maior valor ou risco.
+## Camadas
+Em documento grande: primeiro o índice comentado, depois a extração por tema, depois o que um anexo ou exceção altera.
+## Erro comum
+Parar na primeira tabela. A regra geral costuma estar numa página e a exceção em outra. Em digitalização ruim, números podem ser lidos errado.
+## Exercício
+A resposta diz "prazo de 48 horas, página 7". Como conferir?
+gab: Abrir a página 7, ler a frase inteira e a seguinte, confirmar a partir de quando conta o prazo e procurar no restante por exceções a ele.
+ex: Aplique o pedido a um documento real e confira três itens.
 
 @aula Planilhas e dados
-obj: Analisar planilhas com o Claude e obter números confiáveis.
-## O Claude pode calcular de verdade
-Com a ferramenta de análise ligada, o Claude escreve e roda código para calcular, em vez de "estimar de cabeça". Peça explicitamente: "calcule com código". [oficial]
-## Perguntas que funcionam
-- "Quais os 5 produtos que mais venderam por mês?"
-- "Há valores faltando ou duplicados?"
-- "Faça um gráfico de vendas por semana."
-:cuidado Antes de confiar no resultado, peça "mostre quantas linhas você leu e as 5 primeiras". Erros de leitura de coluna são comuns.
-:dica Para planilhas que você vai continuar usando, peça uma planilha como resultado, não só a resposta em texto.
-ex: Envie uma planilha real, peça três análises e confira um dos números manualmente.
+obj: Obter números que você consegue refazer.
+## Conceito
+Com execução de código ligada, o Claude calcula rodando código em vez de estimar. Peça isso, e peça a conferência junto.
+## Caso real
+>>> Análise auditável de saídas
+Analise a planilha anexada, calculando com código.
+1. Diga quantas linhas leu, as colunas e 5 linhas de amostra.
+2. Aponte vazios, duplicados e códigos com descrições diferentes. Não corrija sem avisar.
+3. Mostre os 10 itens mais consumidos por mês.
+4. Confira: a soma do resumo é igual à soma da coluna original?
+<<<
+:dica Para uso contínuo, peça um arquivo com fórmulas, premissas numa aba separada e uma linha de conferência.
+## Erro comum
+Receber um gráfico bonito de uma coluna lida errado. Por isso o passo 1 vem antes de qualquer conclusão. Outro erro é misturar devolução com saída e inflar o consumo.
+## Exercício
+O total do resumo deu 940 e a planilha soma 1.000. O que investigar?
+gab: Linhas com data ou código vazio que ficaram fora do agrupamento, texto em coluna numérica, filtro aplicado e devoluções tratadas como negativo. Peça a lista das linhas excluídas: elas têm de explicar os 60.
+ex: Envie uma planilha real e refaça um número à mão.
 
 @aula Imagens, prints e fotos
-obj: Usar imagens como entrada: prints de tela, fotos de documentos, gráficos.
-## O que o Claude enxerga
-Ele lê texto em imagens, interpreta gráficos, descreve fotos e entende prints de tela. É ótimo para "o que significa este erro?", "transcreva este quadro" ou "o que está errado neste layout?". [oficial]
-## Dicas
-- Envie imagem nítida e recortada no que importa.
-- Diga o que procurar: "olhe só a tabela do canto direito".
-- Para documentos com várias páginas, prefira PDF.
-:cuidado O Claude não identifica pessoas pelo rosto. E pode errar números pequenos em fotos tremidas: confira.
-ex: Tire um print de algo que você não entende no computador e peça uma explicação passo a passo.
+obj: Usar fotos e prints sem deixar o Claude completar o que não dá para ler.
+## Conceito
+O Claude lê texto em imagens, telas e gráficos. A qualidade da foto limita a resposta: recorte, aproxime e evite reflexo.
+## Caso real
+>>> Etiqueta de equipamento
+Transcreva a etiqueta desta foto em tabela: campo | valor.
+Onde um caractere for duvidoso (0/O, 1/I, 5/S, 8/B), mostre as opções.
+O que estiver ilegível fica [ilegível]. Não complete pelo modelo parecido.
+<<<
+Para erro em programa, mande a tela inteira e diga o que fez antes. O recorte só da mensagem esconde onde ela apareceu.
+## Erro comum
+Confiar em número pequeno de foto tremida. Ou enviar várias fotos sem nome: chame de "foto 1: antes" e "foto 2: depois".
+:cuidado O Claude não identifica pessoas pelo rosto. Antes de enviar um print, cubra senhas e dados de terceiros.
+## Exercício
+Como pedir a comparação de duas fotos de uma prateleira?
+gab: Nomear as fotos, dizer o que comparar (itens, quantidades visíveis, posição), pedir que separe o que dá para afirmar do que está encoberto e não contar o que não aparece.
+ex: Fotografe uma etiqueta e confira a transcrição caractere por caractere.
 
 @links
-yt: Claude analisar PDF planilha
-yt: Claude análise de dados tutorial
-doc: Suporte a PDF (oficial)|https://docs.claude.com/en/docs/build-with-claude/pdf-support
-doc: Visão (imagens) (oficial)|https://docs.claude.com/en/docs/build-with-claude/vision
+doc: Suporte a PDF (documentação oficial)|https://platform.claude.com/docs/en/build-with-claude/pdf-support
+doc: Visão, leitura de imagens (documentação oficial)|https://platform.claude.com/docs/en/build-with-claude/vision
 
-@modulo Tarefas complexas|Tarefas grandes falham quando são pedidas de uma vez. Aqui você aprende a dividir, revisar e transformar o que funciona em método.
+@modulo Tarefas complexas|Dividir, revisar com critério e transformar o que funcionou em método.
 
 @aula Decompor em etapas
-obj: Dividir tarefas grandes em etapas que o Claude executa melhor.
-## Uma coisa de cada vez
-"Escreva meu plano de negócios" é pedir demais. Divida: (1) perguntas para entender o negócio, (2) estrutura, (3) cada seção, (4) revisão. Cada etapa usa o resultado da anterior. Isso se chama {encadeamento de prompts}. [oficial]
-## Peça o plano antes
-"Antes de escrever, me mostre o roteiro e as perguntas que você tem" evita retrabalho. Você corrige o rumo cedo.
+obj: Dividir um trabalho grande em etapas com uma conferência entre elas.
+## Conceito
+Divida onde você gostaria de conferir. Cada etapa entrega algo verificável, e a seguinte só começa se passar. Isso é {encadeamento de prompts}. Tarefas simples podem ir de uma vez.
+## Caso real
+Montar o relatório mensal de inventário:
+- **Etapa 1:** limpar a base. Portão: linhas e total batem com o original.
+- **Etapa 2:** calcular diferenças. Portão: conferir dois itens à mão.
+- **Etapa 3:** escrever o resumo. Portão: todo número do texto existe na tabela.
 >>> Começar pelo plano
-Quero [objetivo grande]. Não comece ainda.
-1. Faça até 5 perguntas que mudariam o resultado.
-2. Proponha um roteiro em etapas.
-Espere minha resposta antes de executar.
+Quero [objetivo]. Não execute ainda.
+Faça até 5 perguntas que mudariam o resultado e proponha as etapas, dizendo como conferir cada uma.
 <<<
-:dica Deixar o Claude perguntar primeiro é uma das técnicas mais eficazes que existem.
-ex: Use o prompt acima numa tarefa grande sua e execute etapa por etapa.
+## Erro comum
+Criar dez etapas para um texto curto, ou aprovar o plano sem ler. O plano é o lugar mais barato para corrigir.
+## Exercício
+Divida "organizar o almoxarifado" em três etapas com portões.
+gab: Exemplo: (1) listar itens e frequência de uso, portão: amostra de prateleira confere; (2) definir endereços, portão: itens mais usados ficam ao alcance e tudo tem lugar; (3) etiquetar e mover, portão: outra pessoa acha 5 itens só pelo endereço.
+ex: Faça uma tarefa real etapa por etapa.
 
 @aula Autocrítica e revisão
-obj: Fazer o Claude revisar o próprio trabalho com critérios claros.
-## Revisar com critérios
-Depois de um rascunho, peça: "revise contra estes critérios: clareza, erros de fato, tamanho, tom". Critérios explícitos geram revisão útil; "melhore" gera mudanças aleatórias.
-## O revisor cético
-Peça que ele assuma o papel do leitor mais exigente: "aponte as 3 maiores fraquezas deste texto como faria um editor rigoroso". Depois, peça a correção.
->>> Revisão em duas etapas
-Etapa 1: Liste os 3 problemas mais sérios deste texto em [clareza / precisão / persuasão]. Não reescreva ainda.
-Etapa 2: Depois que eu aprovar, corrija só esses problemas, mantendo o resto.
+obj: Revisar contra critérios, de preferência com um revisor que não viu o processo.
+## Conceito
+"Melhore" troca gosto por gosto. Critérios fazem a revisão achar erro. Uma conversa nova não defende as escolhas que não fez.
+## Caso real
+>>> Revisor independente
+Avalie o comunicado abaixo. Para cada critério: passa ou falha, evidência e correção mínima.
+Critérios: diz o que muda, a partir de quando, quem é afetado e o que fazer; cabe em uma tela de celular; não promete nada que não esteja nas informações.
+Se passar, apenas diga que passa.
+<informacoes>
+</informacoes>
+<texto>
+</texto>
 <<<
-:cuidado Revisão do próprio Claude não substitui checagem de fatos. Ele pode confirmar um erro que ele mesmo cometeu.
-ex: Pegue um texto que você escreveu e aplique a revisão em duas etapas.
+Sem as informações originais, o revisor confere a escrita, mas não os fatos.
+## Erro comum
+Fazer cinco rodadas. Depois de duas, costuma ser troca de palavras. E a revisão do Claude não substitui abrir a fonte.
+## Exercício
+Escreva três critérios verificáveis para revisar uma fórmula de planilha.
+gab: Exemplo: dá o resultado esperado nos casos menor, igual e maior; não quebra com célula vazia ou texto; usa as colunas certas quando copiada para outras linhas.
+ex: Revise um texto seu em outra conversa e aplique só o que falhou.
 
 @aula Prompts reutilizáveis e biblioteca pessoal
-obj: Transformar seus melhores pedidos em modelos que você reusa.
-## Seu ativo mais valioso
-Quando um prompt funciona bem, salve. Com o tempo você terá uma biblioteca para as tarefas que repete: relatório semanal, resposta a cliente, ata de reunião.
-## Como montar um modelo
-- Deixe espaços entre colchetes para o que muda: [cliente], [data].
-- Inclua o formato e um exemplo bom.
-- Anote o modelo recomendado e se precisa de busca ou raciocínio estendido.
-## O próximo passo
-Prompts que você usa toda semana podem virar instruções de projeto ou até uma {skill} (Trilha 2), que o Claude aplica sozinho quando a tarefa aparece.
-:dica Peça ao Claude: "transforme esta conversa num modelo de prompt reutilizável com campos para preencher".
-ex: Escolha a conversa mais útil da sua semana e peça ao Claude para transformá-la em modelo. Teste o modelo numa conversa nova.
+obj: Transformar um pedido que funcionou num modelo testado.
+## Conceito
+Um modelo guarda o que se repete e deixa em colchetes o que muda. Cada regra leva o motivo. Junto dele, guarde três casos de teste.
+## Caso real
+>>> Generalizar um pedido
+Transforme esta conversa num modelo reutilizável.
+Coloque [campos] no que muda, explique cada regra, remova o que era só deste caso e sugira 3 testes: um normal, um com dado faltando e um estranho.
+<<<
+Ficha de cada modelo: nome, para que serve, versão e data, modelo usado, testes e o que mudou.
+## Quando virar outra coisa
+Contexto que se repete num assunto vira instrução de Projeto. Procedimento que o Claude deve aplicar sozinho quando a tarefa aparece vira {skill}, tema da Trilha 2.
+## Erro comum
+Guardar o modelo com os dados do caso antigo dentro, que reaparecem no novo. Ou nunca testar com dado faltando, que é quando ele inventa.
+## Exercício
+Que três testes você faria num modelo de cobrança de devolução de material?
+gab: Um caso comum; um sem a data de saída (tem de perguntar ou avisar, não inventar); e um com devolução parcial (tem de cobrar só o que falta).
+ex: Salve um modelo, teste numa conversa nova e anote o ajuste.
 
 @links
-yt: prompt chaining tutorial
-yt: biblioteca de prompts produtividade
-doc: Encadear prompts (oficial)|https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/chain-prompts
-doc: Seja claro e direto (oficial)|https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/be-clear-and-direct
+v: Prompting 101, oficial da Anthropic (inglês, 24 min)|https://www.youtube.com/watch?v=ysPbXH0LpIE
+doc: Boas práticas de prompt (documentação oficial)|https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
+

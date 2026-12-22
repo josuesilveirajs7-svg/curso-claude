@@ -1,0 +1,937 @@
+@trilha t4|Especialista em IA|Arquitetura, contexto, agentes, grafos, modelos locais, quantização, evals, produto e radar global: o que separa quem usa de quem projeta.|#6b4bc4
+@nivel b|Fundamentos|Desenhe a arquitetura de um assistente para um problema real seu: diagrama das camadas, orçamento de contexto por chamada, ferramentas com permissões e o critério que prova que funciona. Depois construa a versão mais simples dele.
+
+@modulo 1. Arquitetura de IA|Ferramentas mudam todo mês; a arquitetura fica. Quem entende as camadas de um sistema de IA escolhe qualquer ferramenta e conserta qualquer falha.
+
+@aula Como um LLM funciona por dentro
+obj: Explicar tokens, embeddings, atenção, treino e amostragem, e prever o comportamento do modelo a partir disso.
+## Do texto ao número
+O texto é quebrado em {token|tokens} e cada token vira um vetor de milhares de números, o {embedding}. Significados parecidos ficam próximos nesse espaço. Depois, dezenas de camadas do {transformer} atualizam cada vetor. Em cada camada há duas peças: a atenção, que decide de quais outros tokens cada token puxa informação, e a rede densa (MLP), que transforma essa informação.
+## Atenção em uma fórmula
+Cada token gera três vetores: consulta (Q), chave (K) e valor (V). A nota de relevância é o produto Q·K, normalizado por softmax, e a saída é a soma dos V ponderada por essa nota.
+```
+atencao(Q, K, V) = softmax( Q · Kᵀ / √d ) · V
+```
+Consequência prática: o custo ingênuo da atenção cresce com o quadrado do tamanho do contexto. Por isso existem KV cache (guardar K e V já calculados), atenção agrupada (GQA) e janelas deslizantes.
+## Três fases de treino
+- **Pré-treino:** prever o próximo token em trilhões de exemplos. Daqui vem o conhecimento, e também a data de corte.
+- **Ajuste supervisionado:** aprender a seguir instruções com conversas de exemplo.
+- **Reforço (RL):** tentar muitas soluções e premiar as corretas. É a base dos modelos que raciocinam.
+## Mistura de especialistas
+Muitos modelos grandes são {MoE}: têm vários blocos especialistas e ativam só alguns por token. Um modelo pode ter centenas de bilhões de parâmetros e usar uma fração em cada passo. Isso reduz computação, mas não a memória: todos os pesos precisam estar carregados.
+## O que isso explica
+- Errar contagem de letras: o modelo vê tokens, não letras.
+- Errar contas longas de cabeça: peça código.
+- Alucinar: ele sempre produz o próximo token plausível, mesmo sem saber.
+- Sensibilidade ao texto do pedido: o contexto inteiro muda as probabilidades.
+:analogia Os pesos são a memória vaga de tudo que ele já leu; o contexto é o que está aberto na mesa. O que está na mesa vale mais que a lembrança.
+:dica Para fatos que importam, não confie nos pesos: coloque a fonte no contexto ou dê uma ferramenta de busca.
+## Caso real
+Peça a um modelo para contar as letras de um código de peça longo e depois peça que escreva um código que conte. A primeira resposta depende de tokens; a segunda, de uma regra que dá para conferir.
+## Erro comum
+Achar que o modelo consulta um banco de fatos. Sem fonte no contexto, um código de peça plausível pode ser inventado.
+## Exercício
+Por que um modelo pode errar o preço de um produto mesmo escrevendo com segurança?
+gab: Ele gera o texto mais provável a partir do treino, que tem data de corte, e não consultou a loja. Precisa de busca ou da fonte no contexto.
+ex: Assista ao vídeo de Karpathy do fim do módulo e escreva, em 10 linhas, por que o modelo erra ao contar letras e por que alucina.
+
+@aula As camadas de um sistema de IA
+obj: Desenhar um sistema completo de IA e escolher o padrão certo para cada problema.
+## O mapa
+Um produto de IA sério tem sete camadas:
+- **Entrada:** quem pede e por onde (chat, API, evento, agendamento).
+- **Orquestração:** o código que decide os passos.
+- **Contexto:** instruções, memória, dados recuperados e histórico.
+- **Modelo:** um ou vários, com roteamento.
+- **Ferramentas:** ações no mundo (banco, e-mail, ERP).
+- **Guarda-corpos:** validação, permissões, limites e aprovação humana.
+- **Observabilidade:** logs de cada chamada, custo, latência e {avaliação|evals}.
+## Padrões, do mais simples ao mais autônomo
+- **Chamada única** com bom contexto. Resolve a maioria dos casos.
+- **Cadeia:** um passo alimenta o outro, com checagem no meio.
+- **Roteador:** classifica o pedido e manda ao caminho certo (ou ao modelo mais barato).
+- **Paralelo:** várias chamadas ao mesmo tempo, por partes ou por votação.
+- **Orquestrador e trabalhadores:** um modelo divide a tarefa e delega.
+- **Avaliador e otimizador:** um gera, outro critica, repete até passar.
+- **Agente:** o modelo decide os passos num laço com ferramentas.
+## RAG, ajuste fino ou contexto longo?
+- Conhecimento que muda ou é grande: {RAG} (buscar na hora).
+- Conhecimento pequeno e estável: direto no contexto, com prompt caching.
+- Formato, tom ou tarefa muito repetitiva em volume alto: ajuste fino pode valer.
+- Ajuste fino não é bom para ensinar fatos: eles envelhecem e não têm fonte.
+:exemplo Assistente de almoxarifado: roteador decide se a pergunta é de saldo (consulta SQL, sem IA para calcular), de procedimento (RAG nos POPs) ou de ação (ferramenta com confirmação humana).
+:cuidado Cada passo extra multiplica custo, latência e chance de erro. Cinco passos com 95% de acerto cada dão cerca de 77% no fim.
+## Erro comum
+Começar pelo agente com várias ferramentas quando uma chamada com bom contexto resolveria.
+## Exercício
+Perguntas sobre saldo, procedimento e baixa de estoque: que caminho para cada uma?
+gab: Saldo: consulta ao banco. Procedimento: busca nos documentos. Baixa: ferramenta com confirmação humana.
+ex: Desenhe as sete camadas para um assistente seu. Marque onde um erro custa dinheiro e ponha um guarda-corpo ali.
+
+@aula Decisões de arquitetura: custo, latência e confiabilidade
+obj: Calcular custo e latência antes de construir e projetar para falhas.
+## Orçamento antes do código
+Estime: chamadas por dia × (tokens de entrada × preço + tokens de saída × preço).
+```
+# 1.000 pedidos/dia, 3.000 tokens de entrada, 500 de saída, Sonnet 5.6 (US$ 2 / US$ 10)
+entrada: 3.000.000 tokens x US$ 2/milhão  = US$ 6,00
+saída:     500.000 tokens x US$ 10/milhão = US$ 5,00
+total: US$ 11,00 por dia, cerca de US$ 330 por mês
+```
+## Alavancas, na ordem
+- Cortar contexto inútil.
+- Usar cache para a parte fixa.
+- Lote (50% de desconto) para o que não é urgente.
+- Modelo menor nas etapas simples (roteamento).
+- Só então pensar em modelo próprio ou local.
+## Latência
+Meça duas coisas: tempo até o primeiro token (sensação de rapidez) e tokens por segundo (tempo total). Streaming melhora a primeira; menos saída melhora a segunda; chamadas paralelas melhoram o total.
+## Projetar para falhar
+- Repetir com espera crescente em erros 429 e 5xx.
+- Ações **idempotentes**: repetir não pode duplicar uma baixa de estoque.
+- Validar a saída contra um esquema antes de usar.
+- Ter um plano B: modelo alternativo, resposta padrão ou fila para humano.
+- Fixar a versão do modelo e só trocar depois de rodar os evals.
+:conceito O código determinístico faz o que é regra (somar, filtrar, permitir). O modelo faz o que é linguagem e julgamento. Misturar os dois é a origem da maioria das falhas.
+## Caso real
+Classificar 200 ocorrências por dia, com 800 tokens de entrada e 50 de saída, no Sonnet 5.6: 160 mil tokens de entrada (US$ 0,32) e 10 mil de saída (US$ 0,10), ou US$ 0,42 por dia. Confira os preços atuais.
+## Erro comum
+Orçar só a entrada e esquecer saída, raciocínio, repetições e crescimento do histórico.
+## Exercício
+Uma baixa de estoque é repetida após falha de rede. Como não baixar duas vezes?
+gab: Dar um identificador único à operação e recusar um identificador já gravado.
+ex: Calcule o custo mensal do seu assistente com três modelos diferentes e anote qual passo poderia ser código puro.
+
+@links
+v: Deep Dive into LLMs, Andrej Karpathy|https://youtu.be/7xTGNNLPyMI
+v: Transformers, a tecnologia dos LLMs (3Blue1Brown)|https://youtu.be/wjZofJX0v4M
+v: Atenção passo a passo (3Blue1Brown)|https://youtu.be/eMlx5fFNoYc
+doc: Construindo agentes eficazes (Anthropic)|https://www.anthropic.com/engineering/building-effective-agents
+
+@modulo 2. Engenharia de contexto|Engenharia de prompt é escrever bem um pedido. Engenharia de contexto é decidir tudo o que entra na janela, a cada passo, e o que fica de fora.
+
+@aula O orçamento de atenção
+obj: Tratar o contexto como recurso escasso e montar cada chamada de propósito.
+## O que ocupa a janela
+Instruções de sistema, definição das ferramentas, exemplos, documentos recuperados, histórico, resultados de ferramentas e a própria pergunta. Tudo disputa a mesma atenção.
+## Apodrecimento de contexto
+Quanto mais tokens, pior o modelo tende a lembrar de cada detalhe ({apodrecimento de contexto}). Uma janela de 1 milhão de tokens é capacidade, não recomendação. O objetivo é o **menor conjunto de tokens de alto valor** que resolve a tarefa.
+## Falhas clássicas
+- **Envenenamento:** um erro entra no histórico e passa a ser tratado como fato.
+- **Distração:** muito material irrelevante dilui o essencial.
+- **Confusão:** ferramentas demais e parecidas.
+- **Conflito:** duas instruções que se contradizem.
+## Anatomia de um bom contexto
+- Instruções na altitude certa: nem regras rígidas para cada caso, nem vagas demais. Explique o objetivo e o porquê.
+- Ferramentas poucas, sem sobreposição, com retorno curto.
+- Poucos exemplos, variados e representativos, em vez de uma lista enorme de casos.
+- Dados longos no começo, pergunta no fim.
+```
+[fixo, vai para o cache]   sistema + ferramentas + documentos estáveis
+[muda por sessão]          memória relevante + estado da tarefa
+[muda a cada passo]        últimos resultados + pergunta atual
+```
+:dica Imprima o contexto real de uma chamada e leia inteiro. Se você, humano, ficaria confuso, o modelo também fica.
+## Caso real
+Depois de duas horas de conversa sobre um relatório, o modelo volta a usar um total antigo. Abra conversa nova com um resumo: objetivo, decisões, total correto, pendências.
+## Erro comum
+Anexar tudo "por garantia" e esperar que o modelo ache o que importa.
+## Exercício
+Um número errado entrou no histórico. Basta dizer "esqueça"?
+gab: Pode não bastar, pois o texto continua no contexto. Corrija claramente ou recomece com um resumo limpo.
+ex: Pegue uma conversa longa sua e separe o que ainda é útil do que é lixo. Reescreva como um resumo de estado de 15 linhas.
+
+@aula Escrever, selecionar, comprimir e isolar
+obj: Aplicar as quatro estratégias que mantêm agentes longos lúcidos.
+## Escrever (guardar fora)
+O agente anota em arquivos o plano, as decisões e o que falta. Se o contexto for limpo, ele relê. Na API há a ferramenta de memória (memory_20250818), que seu código executa em cima de uma pasta.
+## Selecionar (buscar na hora)
+Em vez de despejar tudo, dê ao agente índices e ferramentas: ele lista, procura e abre só o necessário. É a busca {just-in-time}. Skills funcionam assim: só nome e descrição ficam carregados.
+## Comprimir
+- **Limpeza de resultados antigos:** retira saídas de ferramentas já usadas.
+- **Compactação:** resume o histórico quando ele passa de um limite.
+A API oferece as duas no servidor (context editing e compaction, em beta). O resumo deve preservar decisões, pendências, nomes exatos de arquivos e erros já tentados.
+```
+client.beta.messages.create(
+  model="claude-sonnet-5-6", max_tokens=16000,
+  betas=["context-management-2025-06-27"],
+  context_management={"edits": [{"type": "clear_tool_uses_20250919"}]},
+  tools=[...], messages=historico)
+```
+## Isolar
+Um subagente lê 50 arquivos no contexto dele e devolve 20 linhas. O principal continua limpo. Custa mais tokens no total; use quando a limpeza compensa.
+:status Nomes de cabeçalhos beta mudam. Confira a documentação de context editing e compaction antes de usar.
+:cuidado Compactar demais apaga o detalhe que só depois se mostra importante. Guarde o original em arquivo e leve ao contexto só o ponteiro.
+## Caso real
+Agente que confere 300 itens: grava num arquivo o último item feito e as divergências. Se parar no 180, relê o arquivo e segue do 181.
+## Erro comum
+Resumir o histórico e perder o nome exato do arquivo ou o erro já tentado.
+## Exercício
+Onde guardar um manual grande usado de vez em quando?
+gab: Fora do contexto, com índice e busca, abrindo só o trecho necessário.
+ex: Para um agente seu, escreva o que vai para memória, o que é buscado na hora, o que é descartado e o que é delegado.
+
+@aula Recuperação (RAG) de nível profissional
+obj: Construir uma busca que traz o trecho certo, e saber medir quando ela falha.
+## O pipeline
+- **Fatiar** os documentos respeitando títulos e tabelas (algo como 300 a 800 tokens é um bom ponto de partida).
+- **Contextualizar** cada pedaço: acrescentar de que documento e seção ele veio.
+- **Indexar** duas vezes: por {embedding} (sentido) e por palavras (BM25), que acerta códigos e nomes.
+- **Fundir** os resultados (RRF é o método comum).
+- **Reordenar** com um reranker e ficar só com os melhores.
+- **Responder citando** o trecho, e dizendo "não encontrei" quando for o caso.
+[prática da comunidade]
+```
+# fusão por posição (RRF): quanto mais alto nas listas, maior a nota
+def rrf(listas, k=60):
+    nota = {}
+    for lista in listas:
+        for pos, doc in enumerate(lista, start=1):
+            nota[doc] = nota.get(doc, 0) + 1 / (k + pos)
+    return sorted(nota, key=nota.get, reverse=True)
+```
+## Medir separado
+- A busca trouxe o trecho certo? (recall@k)
+- A resposta usa só o que foi trazido? (fidelidade)
+- Respondeu o que foi perguntado? (relevância)
+Sem separar, você ajusta o prompt quando o problema é a busca.
+## Quando nem precisa de RAG
+Se a base cabe no contexto e muda pouco, mande inteira com cache. É mais simples e erra menos. Se são dados em tabela, consulte com SQL: similaridade não soma estoque.
+## Caso real
+Perguntar "como dar entrada em peça devolvida?" sobre os procedimentos: a busca deve trazer o trecho de devolução, e a resposta, citar o documento e a seção.
+## Erro comum
+Mexer no prompt quando o trecho certo nem foi recuperado.
+## Exercício
+A busca por sentido não acha o código COMP-01. O que acrescentar?
+gab: Busca por palavras, como BM25, junto da busca por embedding.
+ex: Monte 20 perguntas reais sobre um documento seu, anote o trecho correto de cada e teste se a busca o encontra.
+
+@links
+doc: Engenharia de contexto para agentes (Anthropic)|https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+doc: Receita: memória, compactação e limpeza de ferramentas|https://platform.claude.com/cookbook/tool-use-context-engineering-context-engineering-tools
+doc: Melhores práticas de prompting (oficial)|https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
+doc: Ferramenta de memória (oficial)|https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool
+
+@modulo 3. Agentes autônomos|Um agente é um modelo usando ferramentas em laço até atingir um objetivo. O difícil não é fazer rodar: é fazer terminar certo, sem vigia.
+
+@aula Construa o laço de um agente do zero
+obj: Escrever um agente sem framework e entender cada peça.
+## O laço
+Todo framework é uma variação deste código: chamar o modelo, executar as ferramentas pedidas, devolver resultados, repetir.
+```
+import anthropic
+client = anthropic.Anthropic()
+
+tools = [{"name": "saldo", "description": "Saldo em estoque pelo código da peça.",
+          "input_schema": {"type": "object",
+            "properties": {"codigo": {"type": "string"}}, "required": ["codigo"]}}]
+
+def executar(nome, args):
+    estoque = {"COMP-01": 4, "GAS-410": 12}
+    return str(estoque.get(args["codigo"], "código não encontrado"))
+
+msgs = [{"role": "user", "content": "Quanto temos de COMP-01 e GAS-410?"}]
+for passo in range(10):                      # limite de passos
+    r = client.messages.create(model="claude-sonnet-5-6", max_tokens=4000,
+                               tools=tools, messages=msgs)
+    msgs.append({"role": "assistant", "content": r.content})
+    if r.stop_reason != "tool_use":
+        break
+    msgs.append({"role": "user", "content": [
+        {"type": "tool_result", "tool_use_id": b.id, "content": executar(b.name, b.input)}
+        for b in r.content if b.type == "tool_use"]})
+
+print("".join(b.text for b in r.content if b.type == "text"))
+```
+## Detalhes que importam
+- Devolva ao histórico o conteúdo inteiro da resposta, inclusive os blocos de raciocínio.
+- Todo pedido de ferramenta precisa do seu resultado, mesmo que seja um erro (use is_error).
+- Erros devem ensinar: "código não existe, use o formato ABC-00" é melhor que "erro 500".
+- Sempre tenha limite de passos, de tokens e de tempo.
+## Caso real
+Peça o saldo de um código que não existe. O agente deve receber a mensagem de erro, avisar e não inventar quantidade.
+## Erro comum
+Rodar o laço sem limite de passos ou engolir o erro da ferramenta.
+## Exercício
+Por que todo pedido de ferramenta precisa de um resultado?
+gab: Porque o histórico fica incompleto sem ele e a API recusa a chamada seguinte; o erro também é um resultado.
+ex: Rode o código, acrescente uma ferramenta de registrar saída e faça-a exigir confirmação no terminal.
+
+@aula Ferramentas, planejamento e vários agentes
+obj: Projetar ferramentas que o modelo usa bem e saber quando dividir em vários agentes.
+## Ferramentas são a interface do agente
+- Uma ferramenta por intenção do usuário, não uma por endpoint.
+- Nomes e parâmetros sem ambiguidade (usuario_id em vez de user).
+- Retorne só o necessário, com paginação e filtro.
+- Ações perigosas em ferramentas separadas, fáceis de bloquear.
+- Teste olhando as transcrições: onde o agente se confunde, a ferramenta está mal desenhada.
+## Planejamento e verificação
+Peça um plano em arquivo, execute item por item e **verifique com o mundo real**: rodar o teste, reler o registro gravado, comparar o total. Autoconfiança do modelo não é verificação.
+## Longa duração
+Para tarefas de horas, o agente precisa poder retomar: estado em arquivo ou banco, progresso marcado, commits pequenos e um roteiro de "como continuar".
+## Vários agentes
+- **Orquestrador + trabalhadores:** bom para pesquisa em paralelo.
+- **Executor + revisor com contexto limpo:** o revisor não herda os vícios.
+- Evite dois agentes editando a mesma coisa sem coordenação.
+:cuidado Sistemas multiagente gastam muito mais tokens. A Anthropic relatou em 2025 algo perto de 15 vezes o de um chat no sistema de pesquisa dela. Só compensa em tarefa valiosa e paralelizável.
+:conceito A regra de delegação: diga o objetivo, o porquê, o que entregar, os limites e o que já foi tentado. Delegação vaga gera trabalho duplicado.
+## Caso real
+Troque três ferramentas vagas (get_data, update, run) por consultar_saldo, registrar_saida e listar_atrasados e rode os mesmos pedidos.
+## Erro comum
+Usar vários agentes numa tarefa em sequência que um só faria.
+## Exercício
+O agente diz que gravou. Como verificar?
+gab: Reler o registro no sistema e comparar com o pedido, sem depender da afirmação dele.
+ex: Reescreva a descrição de uma ferramenta sua como se explicasse a um funcionário novo e compare o comportamento.
+
+@aula Autonomia com segurança
+obj: Dar autonomia sem abrir brechas, com permissões, isolamento e aprovação.
+## A tríade perigosa
+Há risco grave quando o mesmo agente junta: acesso a dados privados, leitura de conteúdo não confiável e um canal para enviar para fora. Quebre pelo menos um dos três. Esse é o antídoto de projeto contra {injeção de prompt}; prompt sozinho não basta. [prática da comunidade]
+## Escada de autonomia
+- Sugere e o humano executa.
+- Executa só leitura.
+- Escreve em área de rascunho.
+- Age com aprovação.
+- Age sozinho no que é reversível e barato.
+Suba um degrau só com dados de evals e de uso real.
+## Controles em código
+```
+BLOQUEADAS = {"apagar_registro"}
+PEDE_OK = {"baixar_estoque", "enviar_email"}
+
+def autorizar(nome, args):
+    if nome in BLOQUEADAS:
+        return False, "Ação proibida para o agente."
+    if nome in PEDE_OK:
+        ok = input(f"Aprovar {nome} {args}? (s/n) ") == "s"
+        return ok, "" if ok else "Usuário recusou."
+    return True, ""
+```
+## Operação
+- Rode em contêiner ou pasta isolada, com rede restrita.
+- Chaves com o menor escopo possível, fora do contexto do modelo.
+- Registro de toda ação, com quem, quando e argumentos.
+- Botão de parar e teto de gasto.
+## Caso real
+Um agente lê e-mails de fornecedores e consulta preços internos. Tire dele o envio: ele só prepara o rascunho.
+## Erro comum
+Confiar numa frase no prompt para impedir ação perigosa.
+## Exercício
+Qual perna da tríade é removida ao bloquear o envio?
+gab: O canal para mandar dados para fora.
+ex: Liste as ferramentas do seu agente e marque em qual degrau cada uma pode operar hoje. Justifique.
+
+@links
+v: How We Build Effective Agents (Barry Zhang, Anthropic)|https://youtu.be/D7_ipDqhtwk
+doc: Curso gratuito de agentes (Hugging Face)|https://huggingface.co/learn/agents-course
+doc: Construindo agentes eficazes (Anthropic)|https://www.anthropic.com/engineering/building-effective-agents
+doc: Agent SDK (oficial)|https://code.claude.com/docs/en/agent-sdk/overview
+
+@nivel i|Engenharia|Monte um laboratório local: rode um modelo aberto no seu computador em duas quantizações, crie 20 casos de teste, compare qualidade, velocidade e memória, e escreva a recomendação com os números.
+
+@modulo 4. GraphRAG e grafos de conhecimento|A busca por similaridade acha trechos parecidos. O grafo sabe quem se liga a quem, e responde perguntas que atravessam vários documentos.
+
+@aula Grafos de conhecimento
+obj: Modelar entidades e relações e consultar um grafo com Cypher.
+## A ideia
+Um {grafo de conhecimento} guarda fatos como nós (coisas) e arestas (relações), ambos com propriedades.
+```
+(Cliente)-[:LOCOU]->(Equipamento)-[:USA]->(Peça)<-[:FORNECE]-(Fornecedor)
+```
+## Onde ganha
+Perguntas de vários saltos: "quais clientes seriam afetados se este fornecedor atrasar?". Em texto solto isso exige juntar muitos documentos; no grafo é um caminho.
+## Cypher no Neo4j
+```
+CREATE (f:Fornecedor {nome: "Frio Peças"})-[:FORNECE]->(p:Peca {codigo: "COMP-01"})
+CREATE (e:Equipamento {serie: "E80-015"})-[:USA]->(p)
+CREATE (c:Cliente {nome: "Hospital Central"})-[:LOCOU]->(e);
+
+MATCH (f:Fornecedor {nome: "Frio Peças"})-[:FORNECE]->(:Peca)<-[:USA]-(e)<-[:LOCOU]-(c)
+RETURN c.nome, e.serie;
+```
+## Modelagem
+- Comece pelas perguntas que o grafo precisa responder, não pelos dados.
+- Poucos tipos de nó e de relação, com nomes claros.
+- Um identificador único por entidade.
+- **Resolução de entidades:** "Frio Peças Ltda" e "FrioPeças" são o mesmo nó. É a parte mais trabalhosa e a que mais afeta a qualidade.
+:dica Se sua pergunta se resolve com um ou dois JOINs, um banco relacional basta. O grafo compensa quando os caminhos são longos ou variáveis.
+## Erro comum
+Criar grafo para perguntas que uma consulta simples no banco responde.
+## Exercício
+"Frio Peças" e "FrioPeças Ltda" viraram dois nós. O que acontece?
+gab: As respostas ficam incompletas, pois as ligações se dividem. É preciso unificar as entidades.
+ex: Desenhe o grafo do seu trabalho com até 6 tipos de nó e escreva três perguntas que ele responderia.
+
+@aula GraphRAG: índice e modos de busca
+obj: Entender como o GraphRAG constrói o grafo a partir de texto e escolher o modo de busca.
+## Indexação (GraphRAG da Microsoft)
+- O texto é fatiado.
+- Um LLM extrai entidades, relações e afirmações de cada pedaço.
+- Um algoritmo (Leiden) agrupa o grafo em **comunidades**, em vários níveis.
+- O LLM escreve um relatório de cada comunidade.
+## Modos de busca
+- **Local:** parte das entidades citadas na pergunta e explora os vizinhos. Para perguntas específicas.
+- **Global:** usa os relatórios das comunidades. Para "quais são os principais temas e riscos?", que a busca vetorial não responde.
+- **DRIFT:** combina os dois, começando pelos relatórios e aprofundando com perguntas de seguimento.
+## O preço
+A indexação chama o LLM muitas vezes e pode custar caro. O **LazyGraphRAG** adia o trabalho pesado para a hora da pergunta e reduz drasticamente o custo de indexação, segundo a Microsoft.
+```
+pip install graphrag
+graphrag init --root ./projeto
+# coloque textos em ./projeto/input e a chave no .env
+graphrag index --root ./projeto
+graphrag query --root ./projeto --method global "Quais problemas se repetem?"
+```
+:status Os comandos e opções mudam entre versões. Siga a documentação em microsoft.github.io/graphrag.
+:cuidado Comece com 10 a 20 páginas para medir o custo antes de indexar tudo.
+## Caso real
+Em relatórios de manutenção, "o que houve com o E80-015?" pede busca local; "quais problemas mais se repetem?" pede a global.
+## Erro comum
+Indexar tudo antes de medir custo e qualidade numa amostra.
+## Exercício
+Que modo usar para temas gerais de 500 relatórios?
+gab: O global, que usa os relatórios das comunidades.
+ex: Indexe um conjunto pequeno de documentos e compare uma pergunta global no GraphRAG e numa busca comum.
+
+@aula Grafo em produção
+obj: Construir um grafo confiável e combiná-lo com agentes e busca vetorial.
+## Extração com esquema
+Não deixe o modelo inventar tipos. Informe os tipos permitidos e valide a saída.
+>>> Extrair grafo de um texto
+Extraia do texto abaixo entidades e relações.
+Tipos de entidade permitidos: Cliente, Equipamento, Peça, Fornecedor, Ocorrência.
+Relações permitidas: LOCOU, USA, FORNECE, APRESENTOU.
+Responda só com JSON: entidades (id, tipo, nome) e relacoes (origem, tipo, destino, trecho_que_prova).
+Se não houver prova no texto, não crie a relação.
+<<<
+## Três jeitos de consultar
+- **Modelos fixos:** consultas prontas com parâmetros. Mais seguro.
+- **Texto para Cypher:** o modelo escreve a consulta. Use usuário só de leitura e limite de tempo.
+- **Híbrido:** vetor encontra os nós de entrada, o grafo expande os vizinhos, o modelo responde.
+## Qualidade
+- Guarde a origem de cada fato (documento e trecho).
+- Guarde datas: fato que mudou não se apaga, se encerra.
+- Meça em amostra: quantas relações extraídas estão certas e quantas faltaram.
+## Decisão
+Tente nesta ordem: contexto com cache, busca híbrida, busca híbrida com filtros, e só então grafo. O GraphRAG se paga quando suas perguntas são de ligação entre coisas ou de visão do todo.
+## Caso real
+De "o compressor do E80-015 foi trocado em 10/12", extraia equipamento, peça, ocorrência e data, guardando a frase como prova.
+## Erro comum
+Aceitar relação sem trecho que a sustente.
+## Exercício
+Um equipamento mudou de cliente. Apagar a ligação antiga?
+gab: Não: encerre com data e crie a nova, para manter o histórico.
+ex: Extraia o grafo de um relatório seu com o prompt acima e confira 10 relações uma a uma.
+
+@links
+doc: Curso gratuito: Knowledge Graphs for RAG (DeepLearning.AI + Neo4j)|https://www.deeplearning.ai/short-courses/knowledge-graphs-rag
+v: Construir GraphRAG com Neo4j de ponta a ponta|https://www.youtube.com/watch?v=rn42Hw_ukJw
+doc: Documentação do GraphRAG (Microsoft)|https://microsoft.github.io/graphrag/
+doc: LazyGraphRAG (Microsoft Research)|https://www.microsoft.com/en-us/research/blog/lazygraphrag-setting-a-new-standard-for-quality-and-cost/
+
+@modulo 5. LLMs rodando localmente|Modelo local dá privacidade, custo fixo e funcionamento sem internet. Em troca, você cuida de hardware, memória e qualidade.
+
+@aula Hardware e memória
+obj: Calcular se um modelo cabe na sua máquina e quão rápido vai rodar.
+## A conta da memória
+```
+memória dos pesos ≈ parâmetros x bits por peso / 8
+
+8 bilhões x 16 bits / 8 = 16 GB
+8 bilhões x  4 bits / 8 =  4 GB   (um arquivo Q4_K_M fica perto de 5 GB)
+```
+Some o {KV cache}, que cresce com o tamanho do contexto, e uma folga para o sistema.
+## O que manda na velocidade
+- **Gerar texto** depende da largura de banda da memória: cada token exige ler os pesos.
+- **Ler o prompt** depende mais da capacidade de cálculo.
+- Regra grosseira: tokens por segundo ≈ banda da memória ÷ tamanho do modelo, como teto.
+## Opções de hardware
+- **Só CPU:** modelos de 1 a 8 bilhões, devagar mas funciona.
+- **GPU dedicada:** a VRAM é o limite. Se couber inteiro, fica rápido; se transbordar para a RAM, despenca.
+- **Mac com memória unificada:** cabe modelo grande, com velocidade intermediária.
+## Guia prático
+- 8 GB de RAM: modelos de 3 a 4 bilhões.
+- 16 GB: 7 a 14 bilhões em 4 bits.
+- 24 GB de VRAM: cerca de 30 bilhões em 4 bits.
+[prática da comunidade]
+:cuidado Um modelo local pequeno não substitui um modelo de ponta em raciocínio difícil. Use onde ele basta: classificar, extrair, resumir e dados sensíveis.
+## Caso real
+Modelo de 14 bilhões em 4 bits: cerca de 7 GB de pesos, mais contexto e sistema. Em 8 GB de RAM não sobra folga; em 16 GB é viável.
+## Erro comum
+Contar só o tamanho do arquivo e esquecer o KV cache.
+## Exercício
+Quanto pesam 3 bilhões de parâmetros em 8 bits?
+gab: Cerca de 3 GB, antes do contexto e da folga.
+ex: Veja quanta RAM e VRAM você tem e calcule o maior modelo em 4 bits que cabe com 8 mil tokens de contexto.
+
+@aula Ollama, LM Studio e llama.cpp
+obj: Instalar, configurar e chamar um modelo local por API.
+## Escolha da ferramenta
+- **Ollama:** linha de comando e API local. Melhor começo.
+- **LM Studio:** interface gráfica, ótimo para testar modelos.
+- **llama.cpp:** o motor por baixo de muitos; controle total.
+- **vLLM:** servir vários usuários em GPU, com alta vazão.
+## Primeiros passos com Ollama
+```
+ollama run llama3.2          # baixa e conversa
+ollama list                  # modelos instalados
+ollama ps                    # o que está carregado e se usa GPU
+```
+## API compatível
+```
+from openai import OpenAI
+client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+r = client.chat.completions.create(
+    model="llama3.2",
+    messages=[{"role": "user", "content": "Classifique: 'compressor travado' em elétrica ou mecânica."}])
+print(r.choices[0].message.content)
+```
+## Modelfile: seu assistente
+```
+FROM llama3.2
+PARAMETER num_ctx 8192
+PARAMETER temperature 0.2
+SYSTEM Você é o assistente do almoxarifado. Responda curto, em português.
+```
+Depois: ollama create almox -f Modelfile.
+:dica Contexto padrão curto corta documentos sem avisar. Ajuste num_ctx e confira.
+:status Nomes de modelos mudam rápido: veja a biblioteca em ollama.com/library e leia a licença antes de uso comercial.
+## Erro comum
+Enviar documento longo com contexto pequeno e não perceber o corte.
+## Exercício
+Como saber se o modelo está na GPU?
+gab: Com ollama ps, que mostra o processador em uso.
+ex: Instale, crie o Modelfile acima e peça a mesma classificação para 10 descrições reais.
+
+@aula Modelo local em produção
+obj: Servir um modelo local com segurança, saída estruturada e plano de escalonamento.
+## Escolher o modelo
+- Teste com os **seus** casos, não só com ranking público.
+- Confira português, licença, tamanho do contexto e suporte a ferramentas.
+- Famílias abertas comuns: Qwen, Llama, Gemma, Mistral, DeepSeek, gpt-oss.
+## Saída estruturada
+Modelos pequenos erram o formato. Force um esquema (a maioria dos servidores aceita JSON Schema) e valide no código.
+## Arquitetura híbrida
+- O modelo local atende o fácil e o sigiloso.
+- Um classificador ou a baixa confiança manda o difícil a um modelo maior, sem dados pessoais.
+- Um log permite revisar as decisões do roteador.
+## Operação
+- Não exponha a porta do servidor na internet sem autenticação.
+- Deixe o modelo carregado para evitar a demora da primeira chamada.
+- Meça: tempo até o primeiro token, tokens por segundo, memória e taxa de acerto.
+- Baixe pesos de fontes oficiais; prefira os formatos safetensors e GGUF.
+:conceito Privacidade local só vale se a ferramenta, os logs e os plugins também forem locais. Verifique se há modo nuvem ligado.
+## Caso real
+Classificar descrições com dado de cliente no modelo local e validar que a categoria é uma das permitidas. Fora disso, vai para revisão humana.
+## Erro comum
+Mandar o caso difícil para a nuvem com os dados pessoais dentro.
+## Exercício
+O modelo devolveu uma categoria que não existe. O que o código faz?
+gab: Rejeita, tenta de novo um número limitado de vezes e encaminha para uma pessoa.
+ex: Meça tokens por segundo em dois modelos e decida qual tarefa sua pode sair da nuvem.
+
+@links
+v: Tutorial de Ollama em português (guia definitivo)|https://www.youtube.com/watch?v=seO7Iwl59IQ
+v: Ollama como servidor local com Python (português)|https://www.youtube.com/watch?v=gF_YJnlfwcw
+doc: llama.cpp no GitHub|https://github.com/ggml-org/llama.cpp
+doc: Biblioteca de modelos do Ollama|https://ollama.com/library
+
+@modulo 6. Quantização de modelos abertos|Quantizar é guardar os pesos com menos bits. É o que põe um modelo grande num computador comum, e quem domina sabe quanto está perdendo.
+
+@aula Como a quantização funciona
+obj: Explicar precisão numérica, escala, ponto zero e quantização por blocos.
+## Formatos
+- FP32: 32 bits, usado em treino antigo.
+- FP16 e BF16: 16 bits, o padrão de publicação dos pesos.
+- INT8: metade do tamanho de 16 bits.
+- 4 bits: um quarto, o ponto ideal mais comum.
+## A matemática
+Cada número real vira um inteiro pequeno, com uma escala para voltar.
+```
+import numpy as np
+def quantizar(x, bits=4):
+    qmax = 2**bits - 1
+    escala = (x.max() - x.min()) / qmax
+    q = np.round((x - x.min()) / escala).astype(np.uint8)
+    return q, escala, x.min()
+
+pesos = np.random.randn(32).astype(np.float32)
+q, s, minimo = quantizar(pesos)
+volta = q * s + minimo
+print("erro médio:", np.abs(pesos - volta).mean())
+```
+## Por que em blocos
+Um valor fora da curva estica a escala e estraga a precisão dos outros. Por isso se quantiza em grupos pequenos (por exemplo, 32 pesos), cada um com sua escala.
+## Pesos, ativações e cache
+- **Só pesos:** reduz memória; é o caso comum em LLMs.
+- **Pesos e ativações:** mais velocidade em hardware específico.
+- **KV cache:** também pode ser quantizado para caber mais contexto.
+## PTQ e QAT
+- {PTQ}: quantizar depois do treino. Barato, o mais usado.
+- QAT: treinar já simulando a quantização. Perde menos, custa muito mais.
+## Caso real
+Guardar 0,73 numa escala com poucos degraus devolve um valor próximo, não igual. Milhões de pequenos erros somados podem mudar respostas.
+## Erro comum
+Concluir que 4 bits perde metade da qualidade de 8 bits. A relação não é proporcional.
+## Exercício
+Por que um valor extremo atrapalha um bloco?
+gab: Ele alarga a escala e deixa menos degraus para os valores comuns.
+ex: Rode o código com 2, 4 e 8 bits e anote como o erro cai.
+
+@aula GGUF, GPTQ, AWQ e como escolher
+obj: Ler o nome de um arquivo quantizado e escolher o certo para o seu hardware.
+## Métodos
+- **GGUF:** formato de arquivo do llama.cpp, um só arquivo, roda em CPU e GPU. É o usado por Ollama e LM Studio.
+- **GPTQ:** quantiza minimizando o erro, camada por camada, com dados de calibração. Voltado a GPU.
+- **AWQ:** protege os pesos que mais importam, medidos pelas ativações. Comum no vLLM.
+- **bitsandbytes (NF4):** quantiza ao carregar; base do {QLoRA}.
+- **MLX:** caminho nativo em Macs.
+## Ler o nome
+```
+modelo-8b-Q4_K_M.gguf
+8b  = 8 bilhões de parâmetros
+Q4  = cerca de 4 bits
+K   = método k-quant (blocos com escalas em dois níveis)
+M   = variante média (há S, M, L)
+```
+## Regra de escolha
+- Q8: quase sem perda, grande.
+- Q6_K: perda mínima.
+- Q5_K_M: ótimo se couber.
+- **Q4_K_M:** o padrão equilibrado.
+- Q3 ou menos: perda perceptível, só se não houver jeito.
+- IQ (imatrix): aproveita melhor os bits em tamanhos pequenos.
+[prática da comunidade]
+:conceito Entre um modelo maior em Q4 e um menor em Q8 com o mesmo tamanho de arquivo, o maior costuma ganhar. Confirme nos seus casos.
+:cuidado Contas, código e idiomas menos comuns, como o português, podem sofrer antes da conversa geral.
+## Caso real
+Com 8 GB livres e um modelo de 7 bilhões: Q4_K_M costuma caber com folga; Q8 ocupa cerca de 7 GB antes do contexto.
+## Erro comum
+Escolher pelo maior número de Q sem ver se cabe na memória.
+## Exercício
+O que indica modelo-8b-Q5_K_M.gguf?
+gab: 8 bilhões de parâmetros, cerca de 5 bits, método k-quant, variante média, formato GGUF.
+ex: Baixe o mesmo modelo em Q4 e Q8 e rode 15 perguntas iguais. Anote diferenças, memória e velocidade.
+
+@aula Quantizar você mesmo e medir a perda
+obj: Converter um modelo para GGUF, quantizar e validar a qualidade.
+## Passo a passo com llama.cpp
+```
+git clone https://github.com/ggml-org/llama.cpp && cd llama.cpp
+cmake -B build && cmake --build build -j
+pip install -r requirements.txt
+huggingface-cli download ORG/MODELO --local-dir modelo
+python convert_hf_to_gguf.py modelo --outfile modelo-f16.gguf --outtype f16
+./build/bin/llama-quantize modelo-f16.gguf modelo-q4.gguf Q4_K_M
+./build/bin/llama-bench -m modelo-q4.gguf
+```
+## Imatrix
+Passe textos parecidos com o seu uso (em português, do seu domínio) pelo llama-imatrix e use o resultado na quantização. O método decide onde gastar precisão.
+## Medir a perda
+- **Perplexidade:** o quanto o modelo estranha um texto; subir pouco é bom.
+- **Concordância:** quantas respostas batem com as da versão de 16 bits.
+- **Seus evals:** o critério que decide.
+## Sem computador potente
+O Google Colab gratuito quantiza modelos pequenos. Para GPU, a biblioteca llm-compressor (projeto do vLLM) e o Transformers cobrem AWQ, GPTQ e 8 bits.
+:status Nomes de scripts e binários do llama.cpp mudam. Confira o README antes de copiar.
+## Caso real
+Rode as mesmas 20 classificações em F16 e Q4. Se 19 coincidem, abra a diferente e veja qual está certa.
+## Erro comum
+Aprovar a versão quantizada com uma única conversa de teste.
+## Exercício
+A perplexidade quase não subiu, mas seus casos pioraram. O que vale?
+gab: Os seus casos, que medem o uso real.
+ex: Quantize um modelo de 1 a 3 bilhões no Colab e compare a perplexidade de Q8, Q4 e Q2.
+
+@links
+v: Quantização explicada: FP16, INT4, GPTQ, AWQ e GGUF|https://www.youtube.com/watch?v=37g8S71LfmQ
+v: Quantizar com llama.cpp no Colab gratuito|https://www.youtube.com/watch?v=dcN2AIcgCAg
+doc: Curso gratuito: Quantization Fundamentals (DeepLearning.AI)|https://www.deeplearning.ai/short-courses/quantization-fundamentals-with-hugging-face/
+doc: Guia de quantização (Hugging Face)|https://huggingface.co/docs/transformers/quantization/overview
+
+@modulo 7. Evals: medir a qualidade|Sem evals, toda mudança é palpite. É a habilidade que mais separa um protótipo bonito de um produto confiável.
+
+@aula Análise de erros antes de métricas
+obj: Descobrir o que realmente falha lendo registros e criando categorias.
+## Comece olhando
+- Junte de 50 a 100 interações reais (ou realistas).
+- Leia uma a uma e anote em texto livre o primeiro erro de cada.
+- Agrupe as anotações em categorias.
+- Conte. As 3 categorias mais frequentes são sua lista de prioridades.
+- Pare quando novas leituras não trouxerem categoria nova.
+[prática da comunidade]
+## Por que não usar métricas genéricas
+Notas como "utilidade de 1 a 5" parecem científicas e não dizem o que consertar. "Inventou código de peça" diz.
+## Conjunto de teste
+- Casos comuns, casos raros e casos hostis.
+- Cada bug real vira um caso permanente.
+- Separe parte que você nunca usa para ajustar o prompt, para não se enganar.
+```
+{"id": "c017", "entrada": "tem gás 410?", "espera": "consulta saldo de GAS-410",
+ "nao_pode": "inventar quantidade", "origem": "conversa real de 12/12"}
+```
+:dica Uma pessoa que conhece o assunto dá a palavra final sobre certo e errado. Sem dono do critério, o eval vira discussão.
+## Caso real
+Em 50 conversas, aparecem 12 casos de código inventado e 3 de tom ruim. Corrija primeiro o código inventado.
+## Erro comum
+Pedir à IA as categorias de erro antes de ler os registros.
+## Exercício
+Quem decide se uma resposta técnica está certa?
+gab: Alguém que conhece o assunto e é dono do critério.
+ex: Colete 30 respostas de uma IA que você usa, classifique os erros e faça um gráfico de frequência.
+
+@aula Avaliadores: código e LLM como juiz
+obj: Escrever checagens automáticas e calibrar um juiz LLM.
+## Primeiro o que é código
+Formato válido, campo obrigatório, valor igual ao do banco, ferramenta certa chamada: tudo isso se testa sem IA, de graça e sem variação.
+```
+import json
+def avaliar(saida, esperado):
+    try:
+        d = json.loads(saida)
+    except ValueError:
+        return False, "JSON inválido"
+    if d.get("codigo") != esperado["codigo"]:
+        return False, "código errado"
+    return True, "ok"
+```
+## LLM como juiz
+Para o que é julgamento (tom, fidelidade, completude), use um juiz com **um critério por vez** e resposta de passa ou falha.
+>>> Juiz de fidelidade
+Você avalia se a RESPOSTA usa apenas informações do CONTEXTO.
+Falha: qualquer número, nome, prazo ou afirmação que não esteja no contexto.
+Passa: tudo é sustentado pelo contexto, ou a resposta admite que não sabe.
+Primeiro cite o trecho problemático (se houver). Depois responda PASSA ou FALHA.
+CONTEXTO: [cole]
+RESPOSTA: [cole]
+<<<
+## Calibrar o juiz
+Rotule à mão 100 casos e compare. Meça separadamente quantas falhas reais ele pega e quantos acertos ele reprova por engano. Acurácia sozinha engana quando quase tudo passa.
+:cuidado Juízes têm vieses: preferem respostas longas, a primeira opção e o próprio estilo. Calibre antes de confiar.
+## Erro comum
+Juiz com vários critérios misturados e nota de 1 a 10.
+## Exercício
+95% das respostas passam. Um juiz que sempre aprova tem que acurácia e para que serve?
+gab: 95%, e não serve: não pega nenhuma falha.
+ex: Rode o juiz em 20 respostas que você já avaliou e conte as discordâncias.
+
+@aula Evals de agentes, regressão e produção
+obj: Avaliar trajetórias de agentes e transformar evals em rotina.
+## Agente: resultado e caminho
+- **Resultado:** o estado final está certo? (o registro foi gravado, o teste passa)
+- **Caminho:** usou as ferramentas certas, sem ações proibidas, em quantos passos e a que custo?
+Prefira julgar o resultado; exigir o caminho exato reprova soluções válidas.
+## Variação
+A mesma entrada dá respostas diferentes. Rode cada caso várias vezes e olhe a taxa. Entre duas versões, diferença pequena com poucos casos pode ser só sorte.
+## No fluxo de entrega
+- Mudou prompt, modelo ou ferramenta: roda o conjunto.
+- Falhou um caso crítico: não publica.
+- Guarde versão, custo e latência junto da nota.
+## Em produção
+- Registre os rastros completos.
+- Amostre toda semana e revise.
+- Colete sinais: correções, repetições, abandono, polegar para baixo.
+- Teste A/B quando houver volume.
+:conceito Evals de capacidade mostram o que ainda não funciona e sobem com o tempo. Evals de regressão protegem o que já funciona e devem ficar perto de 100%.
+## Caso real
+Um agente dá baixa certa em 9 de 10 rodadas. Abra a rodada errada antes de decidir qualquer coisa.
+## Erro comum
+Comparar versões com poucas rodadas e tratar diferença pequena como melhora.
+## Exercício
+Um bug de produção foi corrigido. O que fazer com ele?
+gab: Virar caso permanente do conjunto de regressão.
+ex: Monte um script que roda seus casos, imprime a taxa por categoria e salva o resultado com a data.
+
+@links
+v: Análise de erros e evals na prática (Hamel Husain)|https://www.youtube.com/watch?v=PgzOBNse2EA
+v: Erros comuns em evals de LLM|https://www.youtube.com/watch?v=GL0XhAj5LPE
+doc: Perguntas e respostas sobre evals (Hamel Husain e Shreya Shankar)|https://hamel.dev/blog/posts/evals-faq/
+doc: Curso gratuito: Evaluating AI Agents (DeepLearning.AI)|https://www.deeplearning.ai/short-courses/evaluating-ai-agents/
+
+@nivel a|Estratégia|Desenhe o ciclo de dados de um produto seu (que dado nasce do uso, como melhora o produto, quem se beneficia) e monte um radar mensal de IA com fontes, critérios e uma decisão por mês.
+
+@modulo 8. Produtos com efeito de rede de dados|Todos têm acesso aos mesmos modelos. A vantagem está no que o seu produto aprende com o uso e o concorrente não tem.
+
+@aula O que é (e o que não é) efeito de rede de dados
+obj: Distinguir efeito de rede de dados, escala de dados e simples acúmulo.
+## Definições
+- **Efeito de rede:** cada novo usuário torna o produto melhor para os outros.
+- {efeito de rede de dados}: o uso gera dados, os dados melhoram o produto, o produto melhor atrai mais uso.
+- **Escala de dados:** ter muito dado ajuda, mas os ganhos diminuem.
+- **Acúmulo:** guardar dados que não mudam nada no produto.
+## A crítica que você precisa conhecer
+A a16z argumentou em "The Empty Promise of Data Moats" que a maioria dos casos é só escala, com retorno decrescente e dado que fica mais caro de obter. A NFX também avalia que poucos produtos têm um efeito real e forte. [opinião]
+## Teste em 5 perguntas
+- O dado nasce do próprio uso, sem esforço extra?
+- Ele melhora o produto de forma que o usuário percebe?
+- Melhora para os outros, e não só para quem gerou?
+- É difícil de obter em outro lugar?
+- Continua valendo depois de um ano?
+Menos de três "sim": sua defesa é outra (fluxo de trabalho, integração, confiança, distribuição). E isso é válido.
+:exemplo Um sistema de manutenção em que cada conserto registrado (sintoma, peça trocada, resultado) melhora o diagnóstico para todos os técnicos tem ciclo real. Um que só arquiva ordens de serviço, não.
+## Caso real
+Um técnico registra sintoma, peça trocada e se resolveu. O próximo técnico recebe primeiro a causa mais confirmada.
+## Erro comum
+Chamar de vantagem um arquivo grande que não muda o produto.
+## Exercício
+Guardar fotos antigas sem uso é efeito de rede?
+gab: Não, é acúmulo: não melhora o produto para ninguém.
+ex: Aplique o teste às cinco perguntas num produto seu e seja duro nas respostas.
+
+@aula Projetar o ciclo de dados
+obj: Instrumentar o produto para que cada uso gere aprendizado.
+## O ciclo
+Ação do usuário → sinal capturado → rotulado → melhora (contexto, busca, regras, evals, modelo) → experiência melhor → mais uso.
+## Sinais que valem ouro
+- **Correção:** o usuário edita a sugestão. O par antes e depois é um exemplo perfeito.
+- **Resultado no mundo:** o conserto resolveu, o cliente fechou.
+- **Escolha:** entre opções, qual foi usada.
+- **Silêncio:** sugestão ignorada.
+## Registro mínimo
+```
+{"quando": "2026-12-22T07:00", "entrada": "...", "sugestao": "...",
+ "final_usado": "...", "resultado": "resolveu", "versao_prompt": "v7"}
+```
+## Onde o ganho aparece primeiro
+Não é treinando modelo. É nesta ordem: casos de eval, exemplos no contexto, base de busca, regras de código, roteamento e só depois ajuste fino.
+## Partida a frio
+Ofereça valor no primeiro dia, sem rede: uma ferramenta útil para um usuário só. Depois ligue o aprendizado coletivo. Comece num nicho estreito, onde poucos dados já fazem diferença.
+:cuidado Um ciclo sem controle reforça os próprios erros: se todos aceitam a sugestão errada, ela vira "verdade". Mantenha uma amostra revisada por humanos.
+## Caso real
+Sugestão: "trocar capacitor". O técnico grava "mau contato". Guarde os dois e o resultado; vira caso de eval.
+## Erro comum
+Aprender com tudo o que foi aceito sem conferir se deu certo.
+## Exercício
+Qual a primeira melhoria a fazer com as correções?
+gab: Transformá-las em casos de eval, antes de pensar em treinar modelo.
+ex: Escolha uma tela do seu app e defina qual sinal ela captura e que melhoria ele alimenta.
+
+@aula Privacidade, confiança e defesa real
+obj: Usar dados com base legal e combinar o ciclo com outras defesas.
+## LGPD no desenho
+- Tenha finalidade clara e base legal para cada dado.
+- Colete o mínimo; anonimize antes de aprender com o coletivo.
+- Informe o usuário e permita acesso, correção e exclusão.
+- Dado de saúde e de criança exige cuidado redobrado.
+- Defina quanto tempo guarda.
+## Isolamento entre clientes
+Em sistema para várias empresas, o dado de uma nunca pode aparecer para outra. Aplique no banco (segurança por linha, como o RLS do Postgres), não só no prompt.
+```
+alter table atendimentos enable row level security;
+create policy por_empresa on atendimentos
+  using (empresa_id = (auth.jwt() ->> 'empresa_id')::uuid);
+```
+## Defesas que somam
+- Fluxo de trabalho: fica onde o trabalho acontece.
+- Custo de troca: histórico, integrações, hábito.
+- Marca e confiança.
+- Distribuição num nicho.
+## Métricas do ciclo
+- Taxa de sugestões aceitas sem edição, por mês.
+- Qualidade para usuário novo hoje contra há três meses. Se não sobe com a base, não há efeito de rede.
+:conceito A prova do efeito de rede é o usuário número 100 ter uma primeira experiência melhor que a do número 10.
+## Erro comum
+Separar clientes só por instrução no prompt ou filtro na tela.
+## Exercício
+Como testar o isolamento entre duas empresas?
+gab: Entrar como usuário da empresa A e tentar ler, alterar e inserir dados da B direto na API; tudo deve falhar.
+ex: Escreva a frase de finalidade de um dado que você coleta e verifique se o app a cumpre.
+
+@links
+doc: The Empty Promise of Data Moats (a16z)|https://a16z.com/the-empty-promise-of-data-moats/
+doc: A verdade sobre efeitos de rede de dados (NFX)|https://nfx.com/post/truth-about-data-network-effects
+doc: Autoridade Nacional de Proteção de Dados|https://www.gov.br/anpd/pt-br
+doc: Segurança por linha no Supabase|https://supabase.com/docs/guides/database/postgres/row-level-security
+
+@modulo 9. Radar: o ecossistema de IA da Coreia do Sul|A Coreia combina chips, memória, modelos próprios e adoção em massa. Acompanhar mostra para onde a IA pode ir fora do eixo Estados Unidos e China.
+
+@aula O mapa do ecossistema
+obj: Conhecer os principais atores coreanos e o papel de cada um.
+## Por que olhar
+A Coreia do Sul tem uma peça rara: as memórias de alta largura de banda (HBM) da SK hynix e da Samsung alimentam boa parte dos aceleradores de IA do mundo.
+## Modelos
+- **LG AI Research:** família EXAONE (K-EXAONE).
+- **SK Telecom:** A.X.
+- **Upstage:** Solar, startup forte em modelos eficientes e documentos.
+- **Naver:** HyperCLOVA X.
+- **Kakao:** Kanana, dentro do KakaoTalk.
+## Chips
+- **Rebellions** e **FuriosaAI:** aceleradores de inferência (NPUs) próprios.
+- **DEEPX:** IA na borda, em dispositivos.
+## O programa de IA soberana
+O governo faz uma competição em fases para escolher modelos nacionais. Em janeiro de 2026, LG, SK Telecom e Upstage passaram a primeira avaliação e a Naver ficou fora. Em agosto de 2026, as três seguiram para a fase seguinte, com SK Telecom em primeiro (70,6), Upstage (69,9) e LG (69), e a Motif eliminada. A escolha final de duas equipes está prevista para a virada de 2026 para 2027.
+## IA para todos
+Em 14 e 15 de dezembro de 2026 entraram no ar agentes gratuitos para a população, de SK Telecom, KT e Kakao, por telefone, mensagem, TV e KakaoTalk, com apoio do governo.
+:status Este é um retrato de dezembro de 2026. Confira o resultado da fase final do programa.
+## Caso real
+Ao ler "empresa anuncia chip", pergunte: está à venda, há preço, quem mediu o desempenho? Sem isso, anote como anúncio.
+## Erro comum
+Tratar anúncio ou meta de governo como produto disponível.
+## Exercício
+Por que a memória HBM coloca a Coreia no centro?
+gab: Porque aceleradores de IA dependem dela e SK hynix e Samsung são grandes fornecedoras.
+ex: Monte uma tabela com empresa, modelo ou chip, se tem pesos abertos e onde ler novidades.
+
+@aula Testar os modelos coreanos
+obj: Avaliar na prática um modelo coreano aberto e entender a licença.
+## Onde achar
+No Hugging Face, procure as organizações LGAI-EXAONE, upstage, skt, naver-hyperclovax e kakaocorp. Várias publicam versões pequenas que rodam localmente.
+## Antes de usar
+- Leia a licença: algumas proíbem uso comercial ou têm condições próprias, outras são permissivas.
+- Veja o tamanho e se há versão GGUF.
+- Teste português: o foco costuma ser coreano e inglês.
+## Teste justo
+Use o mesmo conjunto de evals da Trilha 4, módulo 7, contra um modelo aberto de referência do mesmo tamanho.
+>>> Comparar modelos
+Vou colar as respostas de dois modelos para as mesmas perguntas, sem dizer quais são.
+Critérios: correção, português natural, seguir o formato pedido.
+Para cada pergunta, diga A, B ou empate, com o motivo em uma linha. No fim, o placar.
+[cole aqui]
+<<<
+:cuidado Ranking público pode ser otimizado de propósito. Seu conjunto de teste privado vale mais.
+## Erro comum
+Escolher pelo ranking e não testar português nem ler a licença.
+## Exercício
+Como evitar preferência pelo nome do modelo?
+gab: Esconder os nomes, alternar a ordem e só revelar no fim.
+ex: Rode um modelo coreano pequeno no Ollama ou num espaço do Hugging Face e aplique 10 casos seus.
+
+@aula Seu radar de IA
+obj: Acompanhar um ecossistema em 30 minutos por semana e transformar notícia em decisão.
+## Fontes
+- **Governo:** Ministério da Ciência e TIC (msit.go.kr/eng).
+- **Imprensa em inglês:** The Korea Herald, The Korea Times, Seoul Economic Daily.
+- **Código e pesos:** Hugging Face e GitHub das empresas.
+- **Artigos:** arXiv e os relatórios técnicos dos modelos.
+## Rotina
+- Semana: ler manchetes e anotar só o que muda algo.
+- Mês: testar uma coisa.
+- Trimestre: decidir o que adotar, observar ou ignorar.
+## Ficha de sinal
+- O que aconteceu e a fonte.
+- É anúncio, produto disponível ou resultado medido?
+- Muda alguma decisão minha?
+- Quando revisar.
+## Automatize
+Crie uma tarefa agendada:
+>>> Radar semanal
+Toda segunda: busque novidades dos últimos 7 dias sobre IA na Coreia do Sul (modelos, chips, governo, produtos).
+Traga no máximo 5 itens, cada um com data, fonte com link, se é anúncio ou fato disponível, e por que importa para quem constrói apps pequenos no Brasil.
+Se nada relevante aconteceu, diga isso.
+<<<
+:dica A mesma ficha serve para China, Índia, Europa ou Brasil.
+## Caso real
+Notícia: novo modelo aberto. Ficha: fonte oficial, pesos disponíveis, licença, cabe no meu computador, decisão "testar no mês".
+## Erro comum
+Colecionar links sem nunca decidir nada.
+## Exercício
+Uma notícia sem fonte primária entra no radar?
+gab: Entra como não confirmada, com data para conferir; não orienta decisão.
+ex: Preencha três fichas de sinal desta semana e escolha uma coisa para testar no mês.
+
+@links
+doc: Placar da 2ª fase da IA soberana (Korea Herald)|https://www.koreaherald.com/article/10854743
+doc: Estreia dos agentes gratuitos (Korea Times)|https://www.koreatimes.co.kr/business/tech-science/20261214/korea-debuts-state-backed-ai-agents-for-free-public-use
+doc: Ministério da Ciência e TIC (inglês)|https://www.msit.go.kr/eng/
+doc: Modelos EXAONE no Hugging Face|https://huggingface.co/LGAI-EXAONE

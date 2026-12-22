@@ -122,7 +122,7 @@ Cole numa conversa. O Claude vai perguntar o que faltar e escrever o SKILL.md.
 Quero criar uma skill do Claude para: {{tarefa}}.
 Como faço hoje: {{passos}}
 Nunca pode: {{evitar}}
-Faça até 4 perguntas e depois escreva o SKILL.md completo: frontmatter com name (minúsculas e hífens) e description de no máximo 200 caracteres dizendo quando usar, seguido das instruções em passos.
+Faça até 4 perguntas e depois escreva o SKILL.md completo: frontmatter com name (minúsculas e hífens) e description curta (até 200 caracteres) dizendo quando usar, seguido das instruções em passos.
 <<<
 # Capriche na descrição
 A descrição é o gatilho: é por ela que o Claude decide usar a skill. Diga o que faz e quando usar.
@@ -249,3 +249,61 @@ Rode estes casos de teste e diga, para cada um, o resultado esperado e o obtido:
 Escreva um README.md para este projeto: o que faz, como instalar, como usar, permissões que usa ({{nunca}} exige confirmação) e os casos de teste.
 <<<
 ? custo|Quanto custou rodar (tokens ou reais)|Ex.: cerca de R$ 0,40 por execução
+
+@proj t4-b
+# Escolha o problema
+Um problema real, repetido e com jeito de conferir se deu certo.
+? prob|O problema|Ex.: responder saldo e procedimento do almoxarifado
+? usa|Quem usa e por onde|Ex.: técnicos, pelo celular
+? custo|O que um erro pode causar|Ex.: baixa errada no estoque
+# Desenhe a arquitetura
+>>> Arquitetura em camadas
+Quero um assistente para: {{prob}}.
+Usuários: {{usa}}. Risco de erro: {{custo}}.
+Proponha a arquitetura mais simples possível nas camadas: entrada, orquestração, contexto, modelo, ferramentas, guarda-corpos e observabilidade.
+Diga o que deve ser código puro, o que precisa de IA e o orçamento de tokens por chamada.
+<<<
+? desenho|Sua arquitetura em poucas linhas|Ex.: roteador, SQL para saldo, RAG para POPs
+# Defina ferramentas e limites
+? ferr|Ferramentas e permissão de cada uma|Ex.: consultar (livre), baixar (pede aprovação)
+? pronto|Como provar que funciona|Ex.: 18 de 20 casos certos e zero baixa sem aprovação
+[ ] Desenhei o contexto fixo e o variável
+[ ] Construí a versão mais simples e testei
+
+@proj t4-i
+# Prepare o laboratório
+? hw|Seu hardware (RAM, GPU)|Ex.: 16 GB, sem GPU
+? modelo|Modelo escolhido e licença|Ex.: modelo aberto de 3 bilhões
+```
+ollama run llama3.2
+ollama ps
+```
+# Crie os casos de teste
+? casos|Três casos com resultado esperado|Ex.: "compressor travado" -> mecânica
+>>> Gerar casos de teste
+Vou testar um modelo local nesta tarefa. Exemplos do que espero: {{casos}}
+Crie 20 casos variados em JSON (entrada, esperado), incluindo 4 difíceis e 2 em que a resposta certa é dizer que não sabe.
+<<<
+# Compare duas quantizações
+? q1|Versão A: acerto, tokens por segundo, memória|Ex.: Q4: 16/20, 12 t/s, 3 GB
+? q2|Versão B: acerto, tokens por segundo, memória|Ex.: Q8: 17/20, 8 t/s, 4,5 GB
+? rec|Sua recomendação e o motivo|Ex.: Q4, perde pouco
+[ ] Rodei os 20 casos nas duas versões
+[ ] Classifiquei os erros por categoria
+
+@proj t4-a
+# O ciclo de dados
+? prod|Seu produto|Ex.: app de agenda para clínicas
+? dado|Que dado nasce do uso|Ex.: horários que o cliente remarca
+? melhora|O que ele melhora|Ex.: sugestão de horário
+>>> Testar o efeito de rede
+Produto: {{prod}}. Dado: {{dado}}. Melhoria: {{melhora}}.
+Diga com franqueza se isso é efeito de rede, só escala ou acúmulo. Aponte riscos de LGPD e o que medir por 3 meses.
+<<<
+# O radar mensal
+? fontes|Fontes que vai acompanhar|Ex.: Korea Herald, Hugging Face
+? crit|O que faz uma notícia mudar uma decisão sua|Ex.: modelo aberto bom em português
+? decisao|Decisão deste mês|Ex.: testar um modelo pequeno
+[ ] Criei a tarefa agendada do radar
+[ ] Escrevi a finalidade de cada dado coletado
+

@@ -1,10 +1,11 @@
 # Mestre do Claude — Do Prompt ao Agente
 
-Curso prático em português com 54 aulas em 3 trilhas:
+Curso prático em português com 81 aulas em 4 trilhas:
 
 1. **A arte do prompt**: pedir bem, dar contexto, iterar, Projetos, memória, arquivos e tarefas complexas.
 2. **Ferramentas e extensões**: pesquisa, artifacts, conectores, MCP, skills, plugins, Claude no Chrome e automações.
 3. **Construindo com o Claude**: Claude Code, API, tool use, subagentes, hooks, Agent SDK e servidor MCP próprio.
+4. **Especialista em IA**: arquitetura, engenharia de contexto, agentes autônomos, GraphRAG, LLMs locais, quantização, evals, efeito de rede de dados e o ecossistema da Coreia do Sul.
 
 O curso é um app web (PWA): funciona no navegador, pode ser instalado no celular como aplicativo e abre sem internet depois do primeiro acesso.
 
@@ -44,7 +45,7 @@ O conteúdo fica em `fonte/`, em texto simples:
 
 | Arquivo | O que tem |
 | --- | --- |
-| `t1.txt`, `t2.txt`, `t3.txt` | As trilhas, níveis, módulos e aulas |
+| `t1.txt` a `t4.txt` | As trilhas, níveis, módulos e aulas |
 | `glossario.txt` | Termos do glossário (`termo|definição`) |
 | `template.html` | Visual e funcionamento da página |
 | `build.py` | Junta tudo e gera o `index.html` |
@@ -69,4 +70,4 @@ Isso gera um novo `index.html` na raiz. Antes de enviar ao GitHub, aumente a ver
 
 ## Aviso
 
-Os recursos do Claude mudam rápido. As aulas foram conferidas com a documentação oficial em novembro de 2026. Antes de seguir um comando ou um preço, confira em [docs.claude.com](https://docs.claude.com), [code.claude.com/docs](https://code.claude.com/docs) e [support.claude.com](https://support.claude.com).
+Os recursos do Claude mudam rápido. As aulas foram revisadas em dezembro de 2026, mas nem todo exemplo, preço e link foi conferido. Antes de seguir um comando ou um preço, confira em [docs.claude.com](https://docs.claude.com), [code.claude.com/docs](https://code.claude.com/docs) e [support.claude.com](https://support.claude.com).
