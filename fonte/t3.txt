@@ -256,6 +256,13 @@ Quando dá errado, devolva o erro com uma pista:
 - Valide no seu código antes de executar.
 ## Erro comum
 Descrição vaga, como "consulta dados". Diga quando usar, o que recebe e o que volta. E não deixe ação que grava sem confirmação.
+## Aprofundando: as regras da devolução
+:status Conferido em 25/12/2026 na documentação oficial. Para cada bloco tool_use há um tool_result, todos juntos na próxima mensagem do usuário, ligados pelo tool_use_id e colocados antes de qualquer texto. Se você decidir não executar um pedido, devolva mesmo assim, com is_error: true e o motivo. [oficial]
+Para limitar a um pedido por vez, use tool_choice do tipo auto com disable_parallel_tool_use: true.
+## Vídeos desta aula
+!v Como os modelos usam APIs e ferramentas|https://www.youtube.com/watch?v=x7o82JfWots
+!v Tool calling com LangChain (outra biblioteca)|https://www.youtube.com/watch?v=6E-0aLxMRl4
+!v tool_use, tool_result e is_error do Claude (inglês)|https://www.youtube.com/watch?v=j4lDQ64sqOs
 ## Exercício
 Escreva a descrição de "registrar_saida".
 gab: "Baixa do estoque a quantidade informada de um item, pelo código. Use só após o usuário confirmar. Retorna o novo saldo; falha se o código não existir ou faltar saldo."
@@ -279,6 +286,12 @@ A primeira chamada escreve no cache; as seguintes leem bem mais barato.
 Olhe cache_read_input_tokens no usage. Zero em chamadas repetidas indica que o começo está mudando.
 ## Erro comum
 Colocar data, hora ou número do pedido no system, antes do manual.
+## Aprofundando: mínimo e marcadores
+:status Conferido em 25/12/2026 na documentação oficial. No Sonnet 5.6 o trecho mínimo para entrar no cache é de 512 tokens (antes eram 1.024). Menor que isso, o pedido roda normalmente, só que sem cache. São até 4 marcadores, e o cache automático usa um deles. [oficial]
+A comparação é byte a byte. Mudou uma letra nas ferramentas ou no system, perde-se tudo o que vem depois.
+## Vídeos desta aula
+!v Prompt caching no Claude: marcadores e preços (inglês)|https://www.youtube.com/watch?v=BMp3VuEcGEk
+!v O que é prompt caching (inglês)|https://www.youtube.com/watch?v=4KrKOGkf57k
 ## Exercício
 Onde colocar "hoje é 22/12"?
 gab: Depois do trecho em cache, na mensagem do usuário.
@@ -308,6 +321,12 @@ with client.messages.stream(model="claude-sonnet-5-6", max_tokens=4000,
 ```
 ## Erro comum
 Usar lote quando alguém espera a resposta, ou considerar o lote concluído sem contar falhas.
+## Aprofundando: limites do lote
+:status Conferido em 25/12/2026 na documentação oficial. Um lote aceita até 100 mil pedidos ou 256 MB, o que vier primeiro. A maioria termina em até 1 hora; o que não processar em 24 horas expira. Os resultados ficam disponíveis por 29 dias a partir da criação, e o custom_id precisa ser único, com até 64 caracteres. [oficial]
+Baixe e guarde os resultados logo. Depois do prazo o lote ainda aparece, mas sem o conteúdo.
+## Vídeos desta aula
+!v Resposta em tempo real com Python e Streamlit|https://www.youtube.com/watch?v=WgRJ_DuxIR0
+!v Streaming ou lote: quando usar (inglês)|https://www.youtube.com/watch?v=1uxH1WNWeW0
 ## Exercício
 Classificar 8 mil registros até amanhã: o que usar?
 gab: Lote, com identificador por registro, teste prévio em amostra e conferência de quantos voltaram.
@@ -338,6 +357,12 @@ Use o revisor. Contexto: mudei o cálculo de hora extra porque sábado passou a 
 <<<
 ## Erro comum
 Delegar "revise isso". Ele não vê a sua conversa: diga o que mudou, por quê, o que olhar e o formato da resposta.
+## Aprofundando: os campos do arquivo
+:status Conferido em 25/12/2026 na documentação oficial. Obrigatórios: **name** e **description**. Sem o campo tools, o subagente herda todas as ferramentas disponíveis, então o revisor precisa da lista para não editar. Nome errado de ferramenta pode impedir o subagente de iniciar. [oficial]
+Para proibir o uso de um subagente, coloque Agent(nome) na lista deny das configurações.
+## Vídeos desta aula
+!v Subagentes no Claude Code, passo a passo|https://www.youtube.com/watch?v=b_jsU_IS_v8
+!v Subagentes na prática: raio-X de uma aplicação|https://www.youtube.com/watch?v=YtFNz1DtDdo
 ## Exercício
 Que ferramentas um revisor precisa?
 gab: As de leitura e busca. Sem editar, ele não altera o que deveria só avaliar.
@@ -369,6 +394,13 @@ No PreToolUse, **saída 2 bloqueia** e o texto de erro volta ao Claude. Saída 1
 :cuidado Hooks rodam com as suas permissões. Leia todos antes de ativar.
 ## Erro comum
 Achar que o exemplo protege de tudo: ele filtra edição de arquivo pelo nome. Um comando de terminal pode alterar o mesmo arquivo por outro caminho.
+## Aprofundando: quando o próprio hook falha
+:status Conferido em 25/12/2026 na documentação oficial. A saída 2 no PreToolUse para a ação antes mesmo das regras de permissão. Já um hook que quebra ou estoura o tempo não bloqueia sozinho: para proteção de verdade, acrescente onFailure com o valor block. [oficial]
+Depois de criar, provoque as duas situações: o caso proibido e o hook com erro de propósito.
+## Vídeos desta aula
+!v Hooks no Claude Code sem depender da IA|https://www.youtube.com/watch?v=yDydyjL1pnI
+!v 5 hooks na prática, com teste|https://www.youtube.com/watch?v=0u-hRjBlkL8
+!v Hooks: regras que sempre acontecem|https://www.youtube.com/watch?v=N6Q2LlBuydU
 ## Exercício
 "Nunca publicar sem eu confirmar": CLAUDE.md ou hook?
 gab: A regra escrita orienta; para impedir de fato, use permissão ou um hook que bloqueie o comando de publicação.
@@ -395,6 +427,12 @@ Estado atual: !`git status --short`
 disable-model-invocation impede que o Claude rode sozinho uma ação com efeito, como publicar.
 ## Erro comum
 Um comando que faz commit e publica sem parar para você ler o resumo.
+## Aprofundando: comando e skill são a mesma coisa
+:status Conferido em 25/12/2026 na documentação oficial. Os comandos personalizados foram incorporados às skills. Converta para skill quando precisar de arquivos de apoio, como scripts: o nome da pasta vira o nome do comando. [oficial]
+Com disable-model-invocation: true a descrição também não ocupa o contexto, e a skill só roda quando você digita o comando.
+## Vídeos desta aula
+!v Comandos personalizados, skills e hooks|https://www.youtube.com/watch?v=uOzEMH5CBNE
+!v Criar comandos de barra com skills (inglês)|https://www.youtube.com/watch?v=hyo13fgkegQ
 ## Exercício
 Que passo não pode faltar num /publicar?
 gab: Testar ou compilar, mostrar o que vai subir e pedir confirmação.
