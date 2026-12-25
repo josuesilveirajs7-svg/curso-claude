@@ -414,6 +414,19 @@ RETURN c.nome, e.serie;
 :dica Se sua pergunta se resolve com um ou dois JOINs, um banco relacional basta. O grafo compensa quando os caminhos são longos ou variáveis.
 ## Erro comum
 Criar grafo para perguntas que uma consulta simples no banco responde.
+## Aprofundando: restrições e criar sem duplicar
+Rodar um CREATE duas vezes duplica os nós. Para carga que se repete, use **MERGE**, que só cria se não encontrar, e declare o identificador como único.
+```
+CREATE CONSTRAINT peca_codigo IF NOT EXISTS
+FOR (p:Peca) REQUIRE p.codigo IS UNIQUE;
+
+MERGE (p:Peca {codigo: "COMP-01"})
+SET p.nome = "Compressor";
+```
+Teste as duas cargas seguidas e conte os nós: o número não pode mudar.
+## Vídeos desta aula
+!v Neo4j e Cypher: importação e projeção de grafos (aula)|https://www.youtube.com/watch?v=U9NGWpLbkUo
+!v Grafos de propriedades, Neo4j e Cypher (aula)|https://www.youtube.com/watch?v=613XEcGYQC4
 ## Exercício
 "Frio Peças" e "FrioPeças Ltda" viraram dois nós. O que acontece?
 gab: As respostas ficam incompletas, pois as ligações se dividem. É preciso unificar as entidades.
@@ -445,6 +458,12 @@ graphrag query --root ./projeto --method global "Quais problemas se repetem?"
 Em relatórios de manutenção, "o que houve com o E80-015?" pede busca local; "quais problemas mais se repetem?" pede a global.
 ## Erro comum
 Indexar tudo antes de medir custo e qualidade numa amostra.
+## Aprofundando: métodos, versões e custo
+:status Conferido em 25/12/2026 na documentação da Microsoft. A consulta aceita os métodos local, global, drift e basic, e o padrão é global. A indexação tem um modo **fast** e a opção --dry-run, que valida a configuração sem executar. O guia inicial pede Python de 3.10 a 3.12. [oficial]
+Segundo a Microsoft Research, o índice do LazyGraphRAG custa o mesmo de um RAG vetorial, cerca de 0,1% do GraphRAG completo. O número é da avaliação dela. [oficial]
+## Vídeos desta aula
+!v GraphRAG: grafos, comunidades e busca global (inglês)|https://www.youtube.com/watch?v=MOjDmCuk4bg
+!v GraphRAG na prática, com custo (inglês)|https://www.youtube.com/watch?v=vX3A96_F3FU
 ## Exercício
 Que modo usar para temas gerais de 500 relatórios?
 gab: O global, que usa os relatórios das comunidades.
@@ -475,6 +494,12 @@ Tente nesta ordem: contexto com cache, busca híbrida, busca híbrida com filtro
 De "o compressor do E80-015 foi trocado em 10/12", extraia equipamento, peça, ocorrência e data, guardando a frase como prova.
 ## Erro comum
 Aceitar relação sem trecho que a sustente.
+## Aprofundando: conferir a extração
+Antes de gravar, o código deve recusar: tipo fora da lista, relação apontando para um id que não existe e trecho_que_prova que não aparece no texto original. Essa última checagem é uma simples busca de texto e pega invenção.
+Meça com uma amostra marcada à mão: **precisão** (das relações extraídas, quantas estão certas) e **revocação** (das que existiam, quantas foram achadas).
+## Vídeos desta aula
+!v Grafo de conhecimento a partir de texto, com LangChain e Neo4j|https://www.youtube.com/watch?v=W27fkxp2BOY
+!v Texto em grafo com Graphiti e Neo4j (inglês)|https://www.youtube.com/watch?v=H2Cb5wbcRzo
 ## Exercício
 Um equipamento mudou de cliente. Apagar a ligação antiga?
 gab: Não: encerre com data e crie a nova, para manter o histórico.
@@ -516,6 +541,13 @@ Some o {KV cache}, que cresce com o tamanho do contexto, e uma folga para o sist
 Modelo de 14 bilhões em 4 bits: cerca de 7 GB de pesos, mais contexto e sistema. Em 8 GB de RAM não sobra folga; em 16 GB é viável.
 ## Erro comum
 Contar só o tamanho do arquivo e esquecer o KV cache.
+## Aprofundando: quanto pesa o contexto
+O KV cache cresce com o número de tokens e com o número de camadas do modelo. Por isso um modelo que cabe com 4 mil tokens pode transbordar com 32 mil.
+Antes de decidir, carregue o modelo com o contexto que vai usar de verdade, veja com ollama ps se ficou todo na GPU e meça tokens por segundo. Se parte foi para a CPU, reduza o contexto ou use um modelo menor.
+## Vídeos desta aula
+!v IA local certa para sua placa: 4, 8 e 16 GB|https://www.youtube.com/watch?v=5Ynik-vWVxI
+!v LLM local com 8 GB de RAM|https://www.youtube.com/watch?v=fhrFBtH10HU
+!v Quanta memória de vídeo (inglês)|https://www.youtube.com/watch?v=InP0zXDMUAk
 ## Exercício
 Quanto pesam 3 bilhões de parâmetros em 8 bits?
 gab: Cerca de 3 GB, antes do contexto e da folga.
@@ -555,6 +587,13 @@ Depois: ollama create almox -f Modelfile.
 :status Nomes de modelos mudam rápido: veja a biblioteca em ollama.com/library e leia a licença antes de uso comercial.
 ## Erro comum
 Enviar documento longo com contexto pequeno e não perceber o corte.
+## Aprofundando: o contexto padrão do Ollama
+:status Conferido em 25/12/2026. O padrão depende da memória de vídeo: com menos de 24 GiB, são 4.096 tokens; de 24 a 48 GiB, 32.768; com 48 GiB ou mais, 262.144. Há páginas da própria documentação que ainda citam só 4.096, então confira o que foi carregado.
+Para mudar: num_ctx no Modelfile, ou a variável OLLAMA_CONTEXT_LENGTH antes de iniciar o servidor. Se o dado é sigiloso, desative também os recursos de nuvem do Ollama. [oficial]
+## Vídeos desta aula
+!v Instalar e configurar o Ollama no Windows|https://www.youtube.com/watch?v=LNm5Dd4UukI
+!v Instalar o LM Studio e rodar modelos|https://www.youtube.com/watch?v=VvGbfB5jIk0
+!v Modelo grande em 8 GB com llama.cpp|https://www.youtube.com/watch?v=ZwNCsUTNWOA
 ## Exercício
 Como saber se o modelo está na GPU?
 gab: Com ollama ps, que mostra o processador em uso.
@@ -582,6 +621,12 @@ Modelos pequenos erram o formato. Force um esquema (a maioria dos servidores ace
 Classificar descrições com dado de cliente no modelo local e validar que a categoria é uma das permitidas. Fora disso, vai para revisão humana.
 ## Erro comum
 Mandar o caso difícil para a nuvem com os dados pessoais dentro.
+## Aprofundando: esquema não garante verdade
+Forçar um JSON Schema garante o **formato**: campos e valores permitidos. Não garante que a categoria escolhida esteja certa. Meça o acerto à parte, com casos rotulados.
+Inclua no esquema uma saída honesta, como "indefinido", para o modelo não ser obrigado a chutar. Conte quantas vezes ela aparece e revise esses casos.
+## Vídeos desta aula
+!v Saída estruturada em JSON no Ollama (curso)|https://www.youtube.com/watch?v=_8umo48I_CM
+!v Classificar texto com Ollama em JSON (inglês)|https://www.youtube.com/watch?v=BgJNYT8voO4
 ## Exercício
 O modelo devolveu uma categoria que não existe. O que o código faz?
 gab: Rejeita, tenta de novo um número limitado de vezes e encaminha para uma pessoa.
@@ -630,6 +675,12 @@ Um valor fora da curva estica a escala e estraga a precisão dos outros. Por iss
 Guardar 0,73 numa escala com poucos degraus devolve um valor próximo, não igual. Milhões de pequenos erros somados podem mudar respostas.
 ## Erro comum
 Concluir que 4 bits perde metade da qualidade de 8 bits. A relação não é proporcional.
+## Aprofundando: o erro máximo do arredondamento
+Na quantização por escala, o erro de cada peso é no máximo metade da escala (fora o que for cortado por saturação). Com 4 bits há 16 níveis; com 8 bits, 256. Para a mesma faixa de valores, o degrau de 4 bits é 17 vezes maior.
+Acrescente ao código um valor extremo, como pesos[0] = 50, e compare o erro médio antes e depois.
+## Vídeos desta aula
+!v Quantização explicada: GPTQ, AWQ e GGUF (inglês)|https://www.youtube.com/watch?v=WmvZwR4rKJg
+!v O que significa Q4_K_M (inglês)|https://www.youtube.com/watch?v=9RgK8GJ_4Sg
 ## Exercício
 Por que um valor extremo atrapalha um bloco?
 gab: Ele alarga a escala e deixa menos degraus para os valores comuns.
@@ -665,6 +716,12 @@ M   = variante média (há S, M, L)
 Com 8 GB livres e um modelo de 7 bilhões: Q4_K_M costuma caber com folga; Q8 ocupa cerca de 7 GB antes do contexto.
 ## Erro comum
 Escolher pelo maior número de Q sem ver se cabe na memória.
+## Aprofundando: ficha antes de baixar
+Anote para cada arquivo: modelo original, licença, método, tamanho, contexto que pretende usar e quem publicou a versão quantizada. Arquivos com o mesmo nome de quantização podem ter qualidade diferente, conforme o texto de calibração usado.
+Prefira quem informa como quantizou.
+## Vídeos desta aula
+!v GGUF, AWQ e GPTQ comparados (inglês)|https://www.youtube.com/watch?v=kQztdW7hCnY
+!v Qual quantização de GGUF baixar (inglês)|https://www.youtube.com/watch?v=NqNGIuhxOQg
 ## Exercício
 O que indica modelo-8b-Q5_K_M.gguf?
 gab: 8 bilhões de parâmetros, cerca de 5 bits, método k-quant, variante média, formato GGUF.
@@ -677,7 +734,7 @@ obj: Converter um modelo para GGUF, quantizar e validar a qualidade.
 git clone https://github.com/ggml-org/llama.cpp && cd llama.cpp
 cmake -B build && cmake --build build -j
 pip install -r requirements.txt
-huggingface-cli download ORG/MODELO --local-dir modelo
+hf download ORG/MODELO --local-dir modelo
 python convert_hf_to_gguf.py modelo --outfile modelo-f16.gguf --outtype f16
 ./build/bin/llama-quantize modelo-f16.gguf modelo-q4.gguf Q4_K_M
 ./build/bin/llama-bench -m modelo-q4.gguf
@@ -695,6 +752,11 @@ O Google Colab gratuito quantiza modelos pequenos. Para GPU, a biblioteca llm-co
 Rode as mesmas 20 classificações em F16 e Q4. Se 19 coincidem, abra a diferente e veja qual está certa.
 ## Erro comum
 Aprovar a versão quantizada com uma única conversa de teste.
+## Aprofundando: o comando de download mudou
+:status Conferido em 25/12/2026. O antigo huggingface-cli foi removido a partir da versão 1.0 da biblioteca huggingface_hub; o comando atual é **hf download**. O código desta aula já usa o novo. [oficial]
+Se um tutorial mandar usar o nome antigo, só troque o começo do comando. Confira também a licença e se o modelo exige aceite de termos antes do download.
+## Vídeos desta aula
+!v Quantizar sem estragar o modelo (inglês)|https://www.youtube.com/watch?v=EgvrkJYIjKU
 ## Exercício
 A perplexidade quase não subiu, mas seus casos pioraram. O que vale?
 gab: Os seus casos, que medem o uso real.
@@ -732,6 +794,12 @@ Notas como "utilidade de 1 a 5" parecem científicas e não dizem o que conserta
 Em 50 conversas, aparecem 12 casos de código inventado e 3 de tom ruim. Corrija primeiro o código inventado.
 ## Erro comum
 Pedir à IA as categorias de erro antes de ler os registros.
+## Aprofundando: ler em duas passadas
+Na primeira, escreva em cada registro só o que deu errado, com suas palavras. Na segunda, agrupe. Anote também **onde** o erro nasceu: entrada, busca, ferramenta ou resposta. Duas falhas com o mesmo sintoma podem pedir consertos opostos.
+Depois de consertar, rode os mesmos casos e compare a contagem da categoria, não a impressão geral.
+## Vídeos desta aula
+!v Como saber se sua aplicação de IA funciona (inglês)|https://www.youtube.com/watch?v=BKnrSUMqxDI
+!v Avaliações de IA em linguagem simples (inglês)|https://www.youtube.com/watch?v=2wLSpZtRSos
 ## Exercício
 Quem decide se uma resposta técnica está certa?
 gab: Alguém que conhece o assunto e é dono do critério.
@@ -767,6 +835,12 @@ Rotule à mão 100 casos e compare. Meça separadamente quantas falhas reais ele
 :cuidado Juízes têm vieses: preferem respostas longas, a primeira opção e o próprio estilo. Calibre antes de confiar.
 ## Erro comum
 Juiz com vários critérios misturados e nota de 1 a 10.
+## Aprofundando: as duas taxas do juiz
+Exemplo: em 100 casos rotulados à mão há 20 falhas reais. O juiz aponta 16 delas e reprova por engano 8 dos 80 bons. Ele pega 16 de 20, ou 80% das falhas, e acerta 72 de 80 bons, ou 90%.
+Guarde um grupo de casos que você não usou para ajustar o texto do juiz e meça nele. Trocou o modelo do juiz, calibre de novo.
+## Vídeos desta aula
+!v LLM como juiz: qual modelo de avaliação usar|https://www.youtube.com/watch?v=vN7oCcUosRI
+!v LLM como juiz com Langfuse|https://www.youtube.com/watch?v=3q_oBhe713c
 ## Exercício
 95% das respostas passam. Um juiz que sempre aprova tem que acurácia e para que serve?
 gab: 95%, e não serve: não pega nenhuma falha.
@@ -794,6 +868,12 @@ A mesma entrada dá respostas diferentes. Rode cada caso várias vezes e olhe a 
 Um agente dá baixa certa em 9 de 10 rodadas. Abra a rodada errada antes de decidir qualquer coisa.
 ## Erro comum
 Comparar versões com poucas rodadas e tratar diferença pequena como melhora.
+## Aprofundando: tentativas e taxa
+:status Conferido em 25/12/2026 em artigo da Anthropic. Cada execução de um caso é uma **tentativa**, e como a saída varia, roda-se mais de uma para ter resultado mais consistente. [oficial]
+Para ação que mexe em dado, olhe o pior caso, não só a média: 9 acertos em 10 é ótimo para sugerir um texto e inaceitável para dar baixa em estoque sem conferência.
+## Vídeos desta aula
+!v Evals para agentes de IA|https://www.youtube.com/watch?v=yhK3NnZYsAU
+!v Bancada de avaliação para agentes em Python (inglês)|https://www.youtube.com/watch?v=Km-PKKdzetM
 ## Exercício
 Um bug de produção foi corrigido. O que fazer com ele?
 gab: Virar caso permanente do conjunto de regressão.
