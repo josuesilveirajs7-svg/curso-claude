@@ -910,6 +910,11 @@ Menos de três "sim": sua defesa é outra (fluxo de trabalho, integração, conf
 Um técnico registra sintoma, peça trocada e se resolveu. O próximo técnico recebe primeiro a causa mais confirmada.
 ## Erro comum
 Chamar de vantagem um arquivo grande que não muda o produto.
+## Aprofundando: escala não é rede
+Na escala de dados, mais volume melhora o produto, mas cada dado novo tende a valer menos e custar mais para obter. A a16z argumenta que a maior parte do que se chama efeito de rede de dados é só isso. [opinião]
+Para testar, desenhe a qualidade contra o volume de dados. Se a curva já ficou quase plana, juntar mais não cria distância do concorrente.
+## Vídeos desta aula
+!v Efeitos de rede como defesa de um negócio (inglês)|https://www.youtube.com/watch?v=KiXgDbJ4Fvk
 ## Exercício
 Guardar fotos antigas sem uso é efeito de rede?
 gab: Não, é acúmulo: não melhora o produto para ninguém.
@@ -938,6 +943,12 @@ Ofereça valor no primeiro dia, sem rede: uma ferramenta útil para um usuário 
 Sugestão: "trocar capacitor". O técnico grava "mau contato". Guarde os dois e o resultado; vira caso de eval.
 ## Erro comum
 Aprender com tudo o que foi aceito sem conferir se deu certo.
+## Aprofundando: viés do que foi registrado
+O ciclo só vê o que passa por ele. Se o técnico registra o conserto que deu certo e esquece o que voltou com defeito, o sistema aprende que tudo funciona.
+Marque o resultado como "pendente" até a confirmação, faça uma nova checagem depois de alguns dias e não use registro pendente como exemplo. Guarde também a versão do prompt, para saber qual mudança causou o quê.
+## Vídeos desta aula
+!v Ciclo de dados com retorno dos usuários (inglês)|https://www.youtube.com/watch?v=9M8pao5-49g
+!v Melhorar modelos com dados de produção (inglês)|https://www.youtube.com/watch?v=Um7sjLEhaQM
 ## Exercício
 Qual a primeira melhoria a fazer com as correções?
 gab: Transformá-las em casos de eval, antes de pensar em treinar modelo.
@@ -956,7 +967,9 @@ Em sistema para várias empresas, o dado de uma nunca pode aparecer para outra. 
 ```
 alter table atendimentos enable row level security;
 create policy por_empresa on atendimentos
-  using (empresa_id = (auth.jwt() ->> 'empresa_id')::uuid);
+  for all to authenticated
+  using (empresa_id = (auth.jwt() -> 'app_metadata' ->> 'empresa_id')::uuid)
+  with check (empresa_id = (auth.jwt() -> 'app_metadata' ->> 'empresa_id')::uuid);
 ```
 ## Defesas que somam
 - Fluxo de trabalho: fica onde o trabalho acontece.
@@ -969,6 +982,13 @@ create policy por_empresa on atendimentos
 :conceito A prova do efeito de rede é o usuário número 100 ter uma primeira experiência melhor que a do número 10.
 ## Erro comum
 Separar clientes só por instrução no prompt ou filtro na tela.
+## Aprofundando: de onde vem o empresa_id na regra
+:status Conferido em 25/12/2026 na documentação do Supabase. O valor usado na regra deve vir de **app_metadata**, que o usuário não altera. Nunca use user_metadata para autorização, porque o próprio usuário consegue mudar. [oficial]
+O código desta aula foi corrigido: antes ele lia empresa_id direto da raiz do token, onde o token padrão do Supabase não tem esse campo. Depois de gravar o valor no servidor, saia e entre de novo para receber um token atualizado, e teste com duas empresas.
+## Vídeos desta aula
+!v Regras de segurança (RLS) no Supabase|https://www.youtube.com/watch?v=wmycZOeIDTU
+!v LGPD no desenvolvimento de software|https://www.youtube.com/watch?v=xb5WS47nmCY
+!v Cinco falhas de RLS e como consertar (inglês)|https://www.youtube.com/watch?v=9Jgt4AgupJ4
 ## Exercício
 Como testar o isolamento entre duas empresas?
 gab: Entrar como usuário da empresa A e tentar ler, alterar e inserir dados da B direto na API; tudo deve falhar.
@@ -1004,6 +1024,12 @@ Em 14 e 15 de dezembro de 2026 entraram no ar agentes gratuitos para a populaç�
 Ao ler "empresa anuncia chip", pergunte: está à venda, há preço, quem mediu o desempenho? Sem isso, anote como anúncio.
 ## Erro comum
 Tratar anúncio ou meta de governo como produto disponível.
+## Aprofundando: o que os números mostraram
+:status Conferido em 25/12/2026 em notícias. Na segunda fase, a Motif teve a maior nota no índice internacional de benchmarks e mesmo assim foi eliminada, porque a avaliação também pesou especialistas e usuários. A escolha das duas finalistas está prevista para o início de 2027.
+Os agentes gratuitos entraram no ar em 15/12/2026, com instabilidade nas primeiras horas. Lição de radar: separe a data do anúncio, a do lançamento e o funcionamento real.
+## Vídeos desta aula
+!v Memória HBM explicada (inglês)|https://www.youtube.com/watch?v=pG4YTzmb9Ls
+!v A aposta da Coreia em chips de IA (inglês)|https://www.youtube.com/watch?v=YDNUYyBvE0I
 ## Exercício
 Por que a memória HBM coloca a Coreia no centro?
 gab: Porque aceleradores de IA dependem dela e SK hynix e Samsung são grandes fornecedoras.
@@ -1028,6 +1054,12 @@ Para cada pergunta, diga A, B ou empate, com o motivo em uma linha. No fim, o pl
 :cuidado Ranking público pode ser otimizado de propósito. Seu conjunto de teste privado vale mais.
 ## Erro comum
 Escolher pelo ranking e não testar português nem ler a licença.
+## Aprofundando: a licença muda dentro da mesma empresa
+:status Conferido em 25/12/2026. Na LG, o **K-EXAONE 2.0** saiu com licença Apache 2.0, que permite uso comercial, mas o **EXAONE 4.5 33B** usa licença não comercial, só para pesquisa e ensino. O A.X K2, da SK Telecom, também saiu como Apache 2.0.
+Leia a licença do arquivo exato que vai baixar, não a fama da família. Os modelos de centenas de bilhões de parâmetros não cabem em computador comum.
+## Vídeos desta aula
+!v EXAONE 4.5: o modelo aberto da LG (inglês)|https://www.youtube.com/watch?v=VWqU_TxHCzU
+!v Teste do Solar Pro 4, da Upstage (inglês)|https://www.youtube.com/watch?v=0i1ntlGvIqA
 ## Exercício
 Como evitar preferência pelo nome do modelo?
 gab: Esconder os nomes, alternar a ordem e só revelar no fim.
@@ -1061,6 +1093,11 @@ Se nada relevante aconteceu, diga isso.
 Notícia: novo modelo aberto. Ficha: fonte oficial, pesos disponíveis, licença, cabe no meu computador, decisão "testar no mês".
 ## Erro comum
 Colecionar links sem nunca decidir nada.
+## Aprofundando: conferir o que o radar trouxe
+Um radar automático pode trazer data errada, notícia antiga como nova ou fonte que não diz aquilo. Antes de decidir algo, abra o link e confira três coisas: a data, quem afirma e se o trecho sustenta o resumo.
+Uma vez por mês, veja quantos itens mudaram alguma decisão. Se nenhum mudou em três meses, ajuste as perguntas ou reduza a frequência.
+## Vídeos desta aula
+!v Exemplo de resumo semanal de notícias de IA|https://www.youtube.com/watch?v=VnAkf81NGDM
 ## Exercício
 Uma notícia sem fonte primária entra no radar?
 gab: Entra como não confirmada, com data para conferir; não orienta decisão.
