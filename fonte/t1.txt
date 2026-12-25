@@ -423,6 +423,14 @@ Então abra pelo menos três páginas citadas, sempre incluindo a de maior valor
 Em documento grande: primeiro o índice comentado, depois a extração por tema, depois o que um anexo ou exceção altera.
 ## Erro comum
 Parar na primeira tabela. A regra geral costuma estar numa página e a exceção em outra. Em digitalização ruim, números podem ser lidos errado.
+## Aprofundando: limites de arquivo
+:status Conferido em 24/12/2026. No app: até 20 arquivos por conversa, 500 MB por arquivo e PDF de até 1000 páginas. Em Projetos, 30 MB por arquivo. Na API: até 600 páginas por pedido (100 nos modelos com janela menor que 1 milhão) e o PDF não pode ter senha. [oficial]
+Caber não garante leitura atenta de tudo. Em arquivo enorme, divida por capítulo ou anexo e peça o índice antes da extração.
+Ao conferir, lembre que a página do leitor de PDF pode não bater com o número impresso no rodapé. Peça que ele diga qual das duas está citando.
+## Vídeos desta aula
+!v Como o Claude lê documentos longos|https://www.youtube.com/watch?v=akictEYZQbQ
+!v Pedidos para contratos e propostas|https://www.youtube.com/watch?v=rWoo5-C4RLY
+!v Resumir e conferir PDFs longos (inglês)|https://www.youtube.com/watch?v=VkrMhqwJTFc
 ## Exercício
 A resposta diz "prazo de 48 horas, página 7". Como conferir?
 gab: Abrir a página 7, ler a frase inteira e a seguinte, confirmar a partir de quando conta o prazo e procurar no restante por exceções a ele.
@@ -443,6 +451,12 @@ Analise a planilha anexada, calculando com código.
 :dica Para uso contínuo, peça um arquivo com fórmulas, premissas numa aba separada e uma linha de conferência.
 ## Erro comum
 Receber um gráfico bonito de uma coluna lida errado. Por isso o passo 1 vem antes de qualquer conclusão. Outro erro é misturar devolução com saída e inflar o consumo.
+## Aprofundando: executar código e criar arquivos
+:status Conferido em 24/12/2026 na central de ajuda. Execução de código e criação de arquivos existe em todos os planos, na web, no computador e no celular. Ele gera Excel, PowerPoint, Word e PDF para baixar; nesse recurso o limite é de 30 MB por arquivo. [oficial]
+Peça fórmulas vivas, não valores colados: assim você muda um dado e vê o total reagir. E abra o arquivo antes de repassar, testando uma linha à mão.
+## Vídeos desta aula
+!v Claude dentro do Excel, passo a passo|https://www.youtube.com/watch?v=5saH3tyKPXU
+!v Excel e dados com o Claude (inglês)|https://www.youtube.com/watch?v=Fm96k_PrAf4
 ## Exercício
 O total do resumo deu 940 e a planilha soma 1.000. O que investigar?
 gab: Linhas com data ou código vazio que ficaram fora do agrupamento, texto em coluna numérica, filtro aplicado e devoluções tratadas como negativo. Peça a lista das linhas excluídas: elas têm de explicar os 60.
@@ -462,6 +476,12 @@ Para erro em programa, mande a tela inteira e diga o que fez antes. O recorte s�
 ## Erro comum
 Confiar em número pequeno de foto tremida. Ou enviar várias fotos sem nome: chame de "foto 1: antes" e "foto 2: depois".
 :cuidado O Claude não identifica pessoas pelo rosto. Antes de enviar um print, cubra senhas e dados de terceiros.
+## Aprofundando: onde a visão falha
+A documentação avisa que o Claude pode errar ou inventar em imagens de baixa qualidade, giradas ou muito pequenas (menos de 200 pixels). No app vão até 20 imagens por mensagem, com no máximo 8000 x 8000 pixels. [oficial]
+Imagem muito grande é reduzida antes de ser lida, e o detalhe miúdo se perde. Por isso recortar o trecho que importa costuma funcionar melhor que mandar a foto inteira. Endireite a foto antes de enviar.
+## Vídeos desta aula
+!v Como enviar PDFs e fotos ao Claude|https://www.youtube.com/watch?v=Fmd1SpR0qoQ
+!v Análise de imagens com o Claude (inglês)|https://www.youtube.com/watch?v=qnnYO5Ei9fE
 ## Exercício
 Como pedir a comparação de duas fotos de uma prateleira?
 gab: Nomear as fotos, dizer o que comparar (itens, quantidades visíveis, posição), pedir que separe o que dá para afirmar do que está encoberto e não contar o que não aparece.
@@ -488,6 +508,13 @@ Faça até 5 perguntas que mudariam o resultado e proponha as etapas, dizendo co
 <<<
 ## Erro comum
 Criar dez etapas para um texto curto, ou aprovar o plano sem ler. O plano é o lugar mais barato para corrigir.
+## Aprofundando: passar o resultado adiante
+No encadeamento, o que sai de uma etapa é a entrada da próxima. Peça a saída de cada etapa num formato fixo (uma tabela, um arquivo, marcas como <resumo>) para a seguinte não ter de interpretar.
+Quando um portão falhar, conserte a etapa que errou e refaça dali em diante. Remendar só o texto final esconde o erro, que volta no mês seguinte.
+Para trabalho longo, peça um arquivo de andamento com o que foi feito, o que falta e as decisões. Ele permite retomar numa conversa nova.
+## Vídeos desta aula
+!v Prompts encadeados para tarefas complexas|https://www.youtube.com/watch?v=LmEE6nvjMV0
+!v Encadeamento de prompts na prática (inglês)|https://www.youtube.com/watch?v=5kWLBdzM114
 ## Exercício
 Divida "organizar o almoxarifado" em três etapas com portões.
 gab: Exemplo: (1) listar itens e frequência de uso, portão: amostra de prateleira confere; (2) definir endereços, portão: itens mais usados ficam ao alcance e tudo tem lugar; (3) etiquetar e mover, portão: outra pessoa acha 5 itens só pelo endereço.
@@ -510,6 +537,12 @@ Se passar, apenas diga que passa.
 Sem as informações originais, o revisor confere a escrita, mas não os fatos.
 ## Erro comum
 Fazer cinco rodadas. Depois de duas, costuma ser troca de palavras. E a revisão do Claude não substitui abrir a fonte.
+## Aprofundando: o ciclo oficial de revisão
+O padrão de encadeamento que a documentação destaca é a autocorreção: gerar o rascunho, revisar contra critérios e refinar a partir da revisão. Na API, cada passo é uma chamada separada, o que permite registrar, avaliar ou desviar em qualquer ponto. [oficial]
+Peça ao revisor evidência: o trecho que falhou. Crítica sem trecho costuma ser gosto. Se o revisor nunca reprova nada, teste-o com um texto que tem um erro plantado.
+## Vídeos desta aula
+!v Do prompt ao resultado: avaliar redações com IA (Curso em Vídeo)|https://www.youtube.com/watch?v=JZs8tMWeCvQ
+!v Fazer a IA criticar a própria resposta (inglês)|https://www.youtube.com/watch?v=K6VU57CDCtk
 ## Exercício
 Escreva três critérios verificáveis para revisar uma fórmula de planilha.
 gab: Exemplo: dá o resultado esperado nos casos menor, igual e maior; não quebra com célula vazia ou texto; usa as colunas certas quando copiada para outras linhas.
@@ -529,6 +562,13 @@ Ficha de cada modelo: nome, para que serve, versão e data, modelo usado, testes
 Contexto que se repete num assunto vira instrução de Projeto. Procedimento que o Claude deve aplicar sozinho quando a tarefa aparece vira {skill}, tema da Trilha 2.
 ## Erro comum
 Guardar o modelo com os dados do caso antigo dentro, que reaparecem no novo. Ou nunca testar com dado faltando, que é quando ele inventa.
+## Aprofundando: testar o modelo de pedido
+Guarde, para cada caso de teste, o que a resposta precisa ter e o que não pode ter. Quando mudar o pedido ou o modelo do Claude, rode os três de novo: uma melhoria num caso pode piorar outro.
+Mude uma coisa por vez e anote a data. Sem isso você não sabe o que causou a mudança.
+No encadeamento e nos modelos, variáveis em colchetes ou chaves duplas deixam claro o que é para preencher. Antes de usar, procure se sobrou alguma sem preencher.
+## Vídeos desta aula
+!v Skills: tirar procedimentos de um pedido gigante|https://www.youtube.com/watch?v=e5z0_JaNKPg
+!v Modelos de pedido reutilizáveis no Claude (inglês)|https://www.youtube.com/watch?v=f4X0vWozqEY
 ## Exercício
 Que três testes você faria num modelo de cobrança de devolução de material?
 gab: Um caso comum; um sem a data de saída (tem de perguntar ou avisar, não inventar); e um com devolução parcial (tem de cobrar só o que falta).
