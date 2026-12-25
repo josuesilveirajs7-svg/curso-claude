@@ -20,6 +20,13 @@ O segundo pedido diz o recorte, a fonte preferida, o que comparar e o que fazer 
 ## Erro comum
 Pedir "o mais recente" sem data, ou aceitar um preço sem ver a loja e o dia. Peça também o contrário: "procure problemas relatados com o modelo que você recomendou".
 :cuidado Texto de página é informação, não ordem. Uma página pode tentar instruir a IA.
+## Aprofundando: ligar e conferir
+:status Conferido em 24/12/2026 na central de ajuda. Na experiência anterior: na web e no computador, botão + e "Web search"; no Android, o mesmo caminho (às vezes em "More"); no iPhone, em Settings > Capabilities. Em contas de empresa, o proprietário pode desligar. Toda resposta baseada em busca traz citações e links. [oficial]
+Se quer ter certeza de que ele vai buscar, escreva "busque na web" no pedido. Para o contrário, peça que não busque.
+Ofereça o filtro: país, idioma, período e tipo de fonte (órgão oficial, fabricante, norma). Sem isso, a primeira página bem posicionada pode pesar mais que a melhor.
+## Vídeos desta aula
+!v Como pesquisar e conferir preços, datas e fontes|https://www.youtube.com/watch?v=qab-Zetzzew
+!v Busca na web com fontes (inglês)|https://www.youtube.com/watch?v=aoGmGuttoqU
 ## Exercício
 Melhore o pedido "pesquise sobre NR-10".
 gab: Diga a dúvida concreta (quem precisa do treinamento, para qual atividade), peça o texto oficial vigente e a data de acesso, separe a regra da interpretação e peça o que confirmar com o responsável de segurança.
@@ -41,6 +48,13 @@ Entregue: recomendação primeiro, tabela, riscos e o que não foi possível con
 Pergunte: "quais três afirmações, se estiverem erradas, mudam a recomendação?". Confira essas três na fonte.
 ## Erro comum
 Pedir "tudo sobre o assunto". Sem decisão e critérios, vem um texto longo que não ajuda a escolher.
+## Aprofundando: requisitos e tempo
+:status Conferido em 24/12/2026 na central de ajuda. Research é dos planos Pro, Max, Ultra, Team e Enterprise, precisa da busca na web ligada e, na experiência nova, também pode ser chamado digitando /deep-research. Uma pesquisa pode levar de 5 a 45 minutos. [oficial]
+Como demora e consome limite, gaste dois minutos no briefing. Diga o que já sabe (para não repetir), o que desconfia e quer testar, e que fontes não aceita.
+Peça uma seção "evidência contra a recomendação". É o antídoto para um relatório que só junta o que confirma a primeira impressão.
+## Vídeos desta aula
+!v Busca na web ou pesquisa profunda: quando usar|https://www.youtube.com/watch?v=eFePJREL-WU
+!v Primeiros passos com Research (inglês)|https://www.youtube.com/watch?v=R-KJgjIrh24
 ## Exercício
 Que informação falta em "pesquise os melhores notebooks"?
 gab: Para que será usado, orçamento, onde será comprado, o que é obrigatório, como pesar os critérios e a data da consulta.
@@ -58,6 +72,13 @@ Liste separadamente o que está sem fonte.
 <<<
 ## Erro comum
 Abrir o link, ver que o assunto bate e parar. Procure o número ou a frase exata, com unidade e período.
+## Aprofundando: tipos de erro em citação
+Procure quatro: a fonte não existe; existe mas não diz aquilo; diz, mas sobre outro país, período ou grupo; ou é antiga e já foi substituída.
+Fonte primária é quem produziu o dado ou a norma: a lei publicada, o manual, o estudo original. Notícia e blog são secundárias e servem para chegar à primária.
+Em número, confira quatro coisas juntas: valor, unidade, data e base de comparação. "40% a menos" sem dizer de quê não informa nada.
+## Vídeos desta aula
+!v Pesquisa com IA: achar fontes e checar o que ela diz|https://www.youtube.com/watch?v=F6oPuFT3-y4
+!v Três checagens antes de confiar (inglês)|https://www.youtube.com/watch?v=Nz4MQsOlRDA
 ## Exercício
 Um blog de loja diz que um produto "reduz 40% do consumo". Como verificar?
 gab: Achar o teste original, ver quem fez e quem pagou, contra o que comparou e em que condições. Se só a loja afirma, escreva "segundo o vendedor" ou não use.
@@ -77,10 +98,17 @@ Um {artifact} é algo que você usa fora da conversa: documento, apresentação,
 Uma dúvida sobre como ligar um dreno: resposta na conversa. Um checklist de saída de material que a equipe vai abrir toda semana: artifact.
 ## Antes de compartilhar
 - Há preço interno, telefone ou nome que não deveria sair?
-- Quem abrir o link precisa de conta? Muitos artifacts com "qualquer pessoa com o link" abrem sem login; documentos e planilhas pedem.
+- Quem abrir o link precisa de conta? A maioria abre sem login, inclusive documentos recentes; planilhas e documentos mais antigos pedem.
 - A pessoa pode só ver ou também editar?
 ## Erro comum
 Mandar o link num grupo sem pensar que ele pode ser repassado.
+## Aprofundando: quem vê e o que pode
+:status Conferido em 24/12/2026 na central de ajuda. Todo artifact nasce privado. "Qualquer pessoa com o link" existe em todos os planos (em Team e Enterprise depende de liberação para fora da empresa). A maioria abre sem conta; documentos criados depois de 14/12/2026, na maior parte, também; planilhas e documentos mais antigos pedem login. [oficial]
+Há níveis de acesso: quem vê lê os comentários e pode exportar a maioria dos documentos; quem comenta também comenta; quem edita altera. Convidar por e-mail é mais controlado que link aberto.
+No plano gratuito, compartilhar documentos, planilhas e slides por link exige conta com pelo menos 30 dias. [oficial]
+## Vídeos desta aula
+!v Artifacts: compartilhar com segurança (inglês)|https://www.youtube.com/watch?v=GoxjPrAXRFY
+!v O que são artifacts e como usar (inglês)|https://www.youtube.com/watch?v=9YGg4JaVN4w
 ## Exercício
 Quais viram artifact: tradução de uma frase, controle de ferramentas emprestadas, explicação de um erro, procedimento de recebimento?
 gab: O controle e o procedimento, porque serão reutilizados. A frase e a explicação se leem uma vez.
@@ -101,6 +129,13 @@ Inclua três linhas de exemplo, uma com devolução parcial, e uma conferência 
 Linha vazia, quantidade zero, devolução maior que a retirada e item fora da lista.
 ## Erro comum
 Número digitado onde deveria haver fórmula. A planilha parece certa até o primeiro dado mudar. Em apresentação, o erro é título que só nomeia ("Estoque") em vez de concluir ("12 itens abaixo do mínimo").
+## Aprofundando: revisar antes de entregar
+Peça a estrutura primeiro (índice do documento, títulos dos slides ou colunas da planilha) e aprove antes do recheio. Mudar a estrutura depois custa mais.
+Na planilha, separe entrada, cálculo e resultado, e destaque o que é para digitar. No documento, ponha a conclusão no começo. Na apresentação, leia só os títulos em sequência: eles sozinhos precisam contar a história.
+Depois de exportar para outro programa, abra o arquivo e confira quebras, gráficos e fórmulas.
+## Vídeos desta aula
+!v Docs, Design e Slides dentro do Claude|https://www.youtube.com/watch?v=YcpIYhXVQjg
+!v Planilhas dentro do Claude|https://www.youtube.com/watch?v=rePYDPRJUyM
 ## Exercício
 Escreva o pedido de uma apresentação de 5 slides sobre o inventário.
 gab: Público, decisão desejada, dados anexados, cinco conclusões como títulos, uma ideia por slide e a instrução de não inventar número ausente.
@@ -122,6 +157,13 @@ Antes do código, mostre os dados que serão guardados e onde.
 Dado salvo no navegador fica naquele aparelho e pode sumir. Para várias pessoas, é preciso armazenamento compartilhado e controle de acesso.
 ## Erro comum
 Testar só o caminho feliz. Teste nome enorme, toque duplo, campo vazio e fechar a tela no meio. Nunca deixe senha ou chave dentro da página.
+## Aprofundando: do protótipo ao uso de verdade
+Antes de outras pessoas usarem, responda: onde os dados ficam, quem pode apagar, como recuperar o que foi apagado e o que acontece sem internet.
+Peça um botão para exportar os dados. Sem cópia de segurança, um celular trocado leva o histórico junto.
+No computador, o Claude Desktop passou a permitir instalar um artifact como aplicativo, com ícone e janela próprios. Isso muda a forma de abrir; não substitui cuidar dos dados e do acesso.
+## Vídeos desta aula
+!v Criar aplicativos sem saber programar|https://www.youtube.com/watch?v=HdVIl89L6eI
+!v Criar app no plano grátis|https://www.youtube.com/watch?v=JhSWcI_UD3c
 ## Exercício
 Dois colegas vão usar o app em celulares diferentes e cada um vê uma lista. Por quê?
 gab: Os dados estão salvos só no aparelho. É preciso um banco compartilhado, com login e regras de quem vê e altera.
