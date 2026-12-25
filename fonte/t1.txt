@@ -23,6 +23,12 @@ O segundo não é melhor por ser maior. É melhor porque cada frase elimina um p
 ## Erro comum
 Trocar contexto por adjetivo: "faça uma mensagem profissional, excelente e bem caprichada". Nenhuma dessas palavras informa um fato. Outro erro é enfeitar com "você é o maior especialista do mundo" e continuar sem dizer qual material, de quem e para quê.
 :cuidado Antes de colar dados reais, retire o que não é necessário: nomes de clientes, telefones, preços internos.
+## Aprofundando: o teste do colega
+A documentação oficial propõe um teste direto: mostre seu pedido a um colega com pouco contexto e peça que ele o cumpra. Se ele ficar confuso, o Claude também vai ficar. [oficial]
+Explicar o motivo também é recomendação oficial: o Claude generaliza a partir da explicação. No exemplo da documentação, em vez de só proibir reticências, diz-se que a resposta será lida em voz alta por um sintetizador que não sabe pronunciá-las. Com isso ele evita outras coisas que soariam mal na leitura.
+## Vídeos desta aula
+!v Aula de prompts para o Claude (em português)|https://www.youtube.com/watch?v=3I0paxlNBxs
+!v As 7 regras da Anthropic para prompts|https://www.youtube.com/watch?v=UvGG7rfWNfQ
 ## Exercício
 Reescreva este pedido fechando pelo menos quatro lacunas: "Me ajuda a organizar o estoque."
 gab: Um bom pedido diz: (1) o que há no estoque e quantos itens, mais ou menos; (2) qual é o problema concreto, como perder tempo procurando ou faltar peça; (3) o que você pode mudar e o que não pode (espaço, sistema, dinheiro); (4) o que quer receber, como um critério de endereçamento ou um plano de um sábado.
@@ -62,6 +68,14 @@ Teste: monte uma tabela com mês e [Consumo]. O cartão, com março filtrado, te
 ## Erro comum
 Descrever o desejo e esconder o material. Para DAX, fórmulas e código, os nomes reais de tabelas e colunas são obrigatórios. Um print do modelo resolve. Outro erro é pedir formato e não pedir conferência: a resposta fica bonita e errada.
 :dica Termine com: "Se faltar algo que mude o resultado, pergunte antes; no resto, decida e diga o que assumiu."
+## Aprofundando: exemplos, marcações e documentos longos
+**Exemplos.** A recomendação oficial é usar de 3 a 5, parecidos com o caso real, variados o bastante para ele não copiar um padrão sem querer, e separados das instruções por marcas como <example>. [oficial]
+**Marcas XML.** Quando o pedido mistura instrução, contexto e material, ponha cada um entre marcas próprias, como <contexto> e <dados>. Reduz a confusão entre o que é ordem e o que é conteúdo.
+**Documento longo.** Coloque o material no começo e a pergunta no fim. Nos testes da Anthropic, a pergunta no fim melhorou a qualidade em até 30%, principalmente com vários documentos. [oficial]
+**Ação ou sugestão.** "Você pode sugerir mudanças?" tende a render sugestões. "Faça as mudanças para melhorar o desempenho" rende a mudança feita.
+## Vídeos desta aula
+!v Engenharia de prompt na prática, aula 1|https://www.youtube.com/watch?v=XcY8fJDNyBY
+!v Estruturas básicas de prompt|https://www.youtube.com/watch?v=oGIKFbjjvXE
 ## Exercício
 Escreva o briefing para pedir uma fórmula de Excel que avise quando um item está abaixo do mínimo.
 gab: Precisa ter: nomes das colunas e onde estão (ex.: B = saldo, C = mínimo, dados a partir da linha 2); a regra exata (abaixo de, ou igual também avisa?); o que mostrar em cada caso; o que fazer com mínimo vazio; e um teste.
@@ -96,6 +110,12 @@ Use só o que estiver nos dados. Se faltar o mínimo de um item, avise em vez de
 Abra outra conversa quando o objetivo mudou, quando há correções que se contradizem ou quando ele insiste no mesmo erro. Leve o que aprendeu para o pedido novo. Editar a mensagem anterior também serve para testar outra versão sem arrastar o histórico.
 ## Erro comum
 Empilhar "não faça isso" a cada rodada. Diga como deve ser: "comece pela conclusão" funciona melhor que "não enrole".
+## Aprofundando: revisão em etapas
+Peça a conferência junto com a tarefa: "Antes de terminar, confira a resposta contra estes critérios: ...". Ajuda especialmente em código e cálculo. A documentação abre uma exceção: no Claude Opus 5, esse tipo de instrução deve ser retirado, porque o modelo já se confere e acaba exagerando. [oficial]
+Em trabalhos importantes, encadeie três pedidos: gerar o rascunho, revisar o rascunho contra critérios e reescrever a partir da revisão. Separados, você consegue olhar cada etapa e parar onde quiser.
+## Vídeos desta aula
+!v Primeira conversa com o Claude: pedir e refinar|https://www.youtube.com/watch?v=Ed2yJUyl-lE
+!v Meta-prompting: usar a IA para melhorar o pedido|https://www.youtube.com/watch?v=zKcX6W2iow4
 ## Exercício
 Você pediu uma medida e o Claude usou uma coluna que não existe. Qual é a causa e o que você responde?
 gab: Causa: ele não tinha os nomes reais e preencheu com nomes prováveis.
@@ -126,6 +146,12 @@ Marque "sim" quando a descrição não bastar para decidir.
 Separe 20 itens que você mesmo classificou. Rode em dois modelos e conte os acertos. Se o rápido acertar o mesmo, fique com ele.
 ## Erro comum
 Usar sempre o maior "por garantia" e gastar o limite com recados de duas linhas. O erro oposto é julgar o Claude inteiro por uma tarefa difícil feita no modelo menor e no menor esforço.
+## Aprofundando: a linha atual em números
+:status Conferido em 24/12/2026 na documentação da API. Contexto de 1 milhão de tokens e saída de até 128 mil nos modelos atuais. Fable 5.2: US$ 8 / 40 por milhão (entrada / saída), esforço padrão high. Opus 5.6: US$ 4 / 20. Sonnet 5.6: US$ 2 / 10. Haiku 5.5: US$ 0,10 / 0,50 para pedidos de até 100 mil tokens; acima disso custa mais. Opus 5.6, Sonnet 5.6 e Haiku 5.5 têm esforço padrão medium.
+Para decidir com método, monte um teste pequeno: casos reais, resposta esperada escrita antes, mesmo pedido em cada modelo, e anote acertos, tempo e custo. Mude uma coisa por vez: primeiro o esforço, depois o modelo. Repita quando sair modelo novo.
+## Vídeos desta aula
+!v Haiku, Sonnet, Opus e Fable: mesmo pedido nos quatro|https://www.youtube.com/watch?v=_UNgqc62I34
+!v Qual modelo usar (espanhol)|https://www.youtube.com/watch?v=MMFFxFY9gXI
 ## Exercício
 Para cada caso, escolha por onde começar: (a) resumir um recado; (b) achar por que os totais de duas planilhas não batem; (c) classificar milhares de linhas pela API.
 gab: (a) Modelo rápido ou o padrão, esforço baixo. O erro é barato e fácil de ver.
@@ -145,6 +171,13 @@ Resuma para eu continuar em outra conversa: objetivo, o que foi decidido e por q
 <<<
 ## Erro comum
 Anexar o relatório de 200 linhas inteiro para perguntar sobre uma. Ou pedir "resuma tudo" sem dizer que os nomes exatos precisam sobreviver ao resumo.
+## Aprofundando: caber não é o mesmo que lembrar
+A documentação chama de apodrecimento de contexto (context rot) a perda de precisão e de lembrança conforme os tokens se acumulam. Por isso escolher o que entra importa tanto quanto o tamanho da janela. [oficial]
+Para tarefas longas existe a compactação: os trechos antigos são trocados por um resumo, para a conversa continuar e o contexto ativo ficar pequeno. O resumo pode perder detalhe. Guarde em arquivo seu o que não pode se perder: nomes, valores e decisões.
+## Vídeos desta aula
+!v Como funciona a janela de contexto|https://www.youtube.com/watch?v=ljmk1wsVYkE
+!v Tokens e janela de contexto (aula)|https://www.youtube.com/watch?v=sz18ch7NssA
+!v Tokens, Curso em Vídeo|https://www.youtube.com/watch?v=JfJJIrOhWwQ
 ## Exercício
 Você vai abrir outra conversa para continuar uma planilha. Que informações não podem faltar no resumo?
 gab: Objetivo; nomes das abas e colunas; fórmulas já validadas; o que falhou, para não repetir; o próximo passo; e o arquivo mais recente, anexado de novo. A conversa nova não herda o anexo.
@@ -166,6 +199,17 @@ Depois, abra a fonte e compare o código **caractere por caractere**.
 ## Erro comum
 Perguntar "tem certeza?". Ele pode mudar uma resposta certa só porque você duvidou, ou manter uma errada. Peça a evidência, não a certeza.
 :cuidado Saúde, dinheiro, direito e segurança elétrica: confirme com a fonte oficial ou um profissional antes de agir.
+## Aprofundando: técnicas oficiais contra erro
+- **Permitir o "não sei":** diga o que ele deve responder quando a informação não bastar.
+- **Citar antes de responder:** em documentos longos (acima de 20 mil tokens), peça primeiro os trechos copiados palavra por palavra e só depois a análise.
+- **Conferir afirmação por afirmação:** cada uma precisa de um trecho que a sustente; sem trecho, ele retira a afirmação.
+- **Comparar repetições:** rode o mesmo pedido algumas vezes. Divergência é sinal de chute.
+- **Restringir a fonte:** mande usar só os documentos enviados.
+:cuidado A própria documentação avisa que essas técnicas reduzem bastante o erro, mas não o eliminam. [oficial]
+## Vídeos desta aula
+!v Como reduzir alucinações em modelos como o Claude|https://www.youtube.com/watch?v=LwByNcjIH74
+!v Erros e alucinações: como evitar respostas falsas|https://www.youtube.com/watch?v=-DU2SleMq3E
+!v O que é alucinação na IA|https://www.youtube.com/watch?v=lTFRfB2Pov4
 ## Exercício
 Uma resposta traz três coisas: uma explicação de como funciona um dreno, a vazão exata de um modelo e o preço atual. O que você confere primeiro?
 gab: Vazão e preço. São específicos, mudam entre modelos e datas e levam a decisões. A explicação geral tem risco menor.

@@ -64,6 +64,13 @@ def render(lines, prompts, where):
             out.append(f'<div class="box {k}"><div class="bh"><span>{ic} {lab}</span></div><p>{inline(rest)}</p></div>')
         elif ln.startswith('- '):
             ul.append(inline(ln[2:]))
+        elif ln.startswith('!v '):
+            flush(); t, u = ln[3:].split('|')
+            item = f'<a href="{html.escape(u)}" target="_blank" rel="noopener">▶ {html.escape(t, quote=False)}</a>'
+            if out and out[-1].startswith('<div class="links">'):
+                out[-1] = out[-1][:-6] + item + '</div>'
+            else:
+                out.append(f'<div class="links">{item}</div>')
         elif ln.strip():
             flush(); out.append(f'<p>{inline(ln)}</p>')
         i += 1
