@@ -1,6 +1,6 @@
 // Guarda o curso no aparelho para funcionar sem internet.
 // A página vem da internet quando há conexão; a cópia guardada é usada sem internet.
-const CACHE = 'mestre-claude-v11';
+const CACHE = 'mestre-claude-v12';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {

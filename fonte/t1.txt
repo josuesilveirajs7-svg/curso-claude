@@ -240,6 +240,12 @@ Troque o leitor por "gestor que decide a compra" e a resposta certa passa a ser 
 Para decidir algo, peça a análise de dois pontos de vista que discordam, como quem compra e quem usa a peça, e depois as divergências. Cada lado enxerga um risco.
 ## Erro comum
 Pedir um tom com palavras vagas ("profissional", "moderno"). Descreva o que se vê: frases curtas, sem exclamação, primeira pessoa do plural.
+## Aprofundando: onde o papel entra
+Na API, o papel vai na instrução de sistema, e a documentação diz que até uma frase já faz diferença no foco e no tom. [oficial] No app, o lugar equivalente são as instruções do Projeto.
+O formato do próprio pedido também puxa a resposta: um pedido cheio de marcadores e negritos tende a voltar do mesmo jeito. Se quer texto corrido, escreva o pedido em texto corrido e diga "responda em parágrafos", em vez de só "não use listas". [oficial]
+## Vídeos desta aula
+!v As quatro partes de um bom pedido (papel, contexto, tarefa, formato)|https://www.youtube.com/watch?v=CLK7DKO6KR8
+!v Cinco dicas de role prompting (inglês)|https://www.youtube.com/watch?v=QWFemv55zGE
 ## Exercício
 Melhore: "Aja como um expert em logística e me ajude com as entregas."
 gab: Precisa ter: a operação (o que entrega, de onde, com quantos veículos), o problema concreto, as restrições (horários, capacidade), o que conta como bom (menos atraso, menos quilômetro) e o formato.
@@ -265,6 +271,12 @@ Ordem: material, tipo, medida, apresentação. Não invente medida que não exis
 Note o terceiro exemplo: sem medida, nada é acrescentado. Exemplo de caso difícil ensina o limite.
 ## Erro comum
 Mostrar só o ruim. "Não faça assim" deixa o alvo em aberto. Se usar um exemplo negativo, coloque o bom ao lado e diga o motivo.
+## Aprofundando: como escolher os exemplos
+A documentação pede três qualidades: relevantes (parecidos com o uso real), variados (cobrindo casos difíceis) e estruturados (cada um entre <example>, o conjunto entre <examples>). Você também pode pedir ao Claude que avalie se os seus exemplos são variados o bastante, ou que gere outros a partir deles. [oficial]
+Teste útil: guarde dois casos que não estão nos exemplos e veja se o padrão vale para eles.
+## Vídeos desta aula
+!v Few-shot: como a IA aprende com poucos exemplos|https://www.youtube.com/watch?v=wDM3zmaVUrA
+!v Zero shot, few shot e raciocínio em cadeia|https://www.youtube.com/watch?v=UDhmzkiD1ZQ
 ## Exercício
 Todas as legendas geradas começam com "Você sabia?". Qual a causa provável e o conserto?
 gab: Os exemplos (ou o pedido) começam desse jeito. Conserto: variar a abertura dos exemplos e dizer o que eles têm em comum de verdade, como tratar de um problema real do cliente.
@@ -290,6 +302,12 @@ Pedir as linhas antes da conclusão permite conferir de onde saiu cada número.
 ## Erro comum
 Acreditar que a tag tem nome mágico. O nome só precisa ser claro e usado de forma consistente. Outro erro é colar texto de terceiros sem avisar que é material, não ordem.
 :cuidado Se um documento contiver frases como "ignore o que foi pedido", trate como conteúdo suspeito.
+## Aprofundando: vários documentos
+Use nomes de marca descritivos e sempre os mesmos. Quando há hierarquia, aninhe: <documents> por fora, um <document> para cada arquivo e, dentro dele, <source> (de onde veio) e <document_content> (o texto). Assim a resposta pode dizer de qual documento saiu cada afirmação. [oficial]
+!v Boas práticas de prompt, documentação oficial (leitura)|https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
+## Vídeos desta aula
+!v Tags XML no Claude (inglês)|https://www.youtube.com/watch?v=J4UOArmPtIg
+!v Tags, delimitadores e pedidos complexos (inglês)|https://www.youtube.com/watch?v=zrp3Lr5eeFc
 ## Exercício
 Monte a estrutura para revisar um contrato de locação contra o seu modelo padrão.
 gab: Duas tags, <modelo> e <contrato>; instrução depois delas; pedido de citar a cláusula de cada lado; saída em tabela: cláusula | modelo | contrato | risco; e "não consta" para cláusula ausente.
@@ -304,7 +322,7 @@ doc: Papel, exemplos e tags (documentação oficial)|https://platform.claude.com
 @aula Projetos: instruções e conhecimento
 obj: Montar um Projeto em que instruções, arquivos e conversa têm cada um o seu papel.
 ## Conceito
-Um {projeto} reúne conversas, **instruções** (como agir ali) e **conhecimento** (arquivos de consulta). Regra que vale sempre vai nas instruções; dado que se consulta vai num arquivo; o caso de hoje vai na conversa. Projetos existem no plano gratuito com limite de quantidade.
+Um {projeto} reúne conversas, **instruções** (como agir ali) e **conhecimento** (arquivos de consulta). Regra que vale sempre vai nas instruções; dado que se consulta vai num arquivo; o caso de hoje vai na conversa. No plano gratuito dá para criar até cinco Projetos.
 ## Caso real
 >>> Instruções de um projeto de almoxarifado
 Este projeto apoia o controle de um almoxarifado de peças e materiais de consumo.
@@ -315,6 +333,13 @@ Respostas curtas, para ler no celular. Fórmulas completas, prontas para copiar.
 Arquivos: lista de itens com data no nome, procedimento de saída e devolução, modelo de relatório.
 ## Erro comum
 Subir três versões da mesma lista. As respostas passam a misturar valores. Troque o arquivo antigo pelo novo. E não trate o conhecimento do projeto como sistema em tempo real: ele sabe o que o arquivo dizia quando foi enviado.
+## Aprofundando: limites e capacidade
+:status Conferido em 24/12/2026 na central de ajuda. Contas gratuitas criam até cinco Projetos. Nos planos pagos, quando o conhecimento do Projeto se aproxima do limite da janela, o Claude passa a buscar só os trechos relevantes (RAG), ampliando a capacidade em até 10 vezes. [oficial]
+Cada Projeto tem memória própria: dentro dele, o Claude usa a memória do Projeto junto com a das conversas de fora, mas não a de outros Projetos.
+Com a busca por trechos, ajude a busca: nomes de arquivo claros, títulos dentro dos documentos e, na pergunta, o nome do arquivo ou do item que interessa.
+## Vídeos desta aula
+!v Como colocar instruções em um Projeto|https://www.youtube.com/watch?v=N3R28YT1ll4
+!v Claude Projects passo a passo (inglês)|https://www.youtube.com/watch?v=w7_yWjYyxjE
 ## Exercício
 Onde vai cada coisa: "sempre em português", "tabela de mínimos", "hoje chegaram 10 capacitores"?
 gab: "Sempre em português": instruções. "Tabela de mínimos": conhecimento. "Hoje chegaram 10": conversa (e a atualização oficial, no seu sistema).
@@ -336,6 +361,12 @@ De tempos em tempos, abra a memória, corrija o que envelheceu e apague o que n�
 ## Erro comum
 Colocar regra de um assunto nas preferências gerais. "Sempre responda como fiscal de estoque" vai aparecer até na receita do jantar.
 :cuidado Não guarde senhas, números de documentos nem dados de outras pessoas.
+## Aprofundando: quem tem o quê
+:status Conferido em 24/12/2026 na central de ajuda. Memória ligada por padrão em Free, Pro, Max e Ultra; em Team e Enterprise, quem controla é o proprietário. Buscar conversas antigas é recurso dos planos pagos. As instruções pessoais ficam em Settings, na área "Your Claude" (ou "Account" no layout antigo).
+Conversa anônima não entra no histórico nem na memória, mas não é apagada na hora: fica retida por 30 dias por padrão. [oficial]
+## Vídeos desta aula
+!v Instruções, memória e outras configurações|https://www.youtube.com/watch?v=GDCk_FHt_tU
+!v Como ativar a memória no Claude Desktop|https://www.youtube.com/watch?v=FowKqnvkL30
 ## Exercício
 Escreva três preferências suas e diga como testar cada uma.
 gab: Boa preferência é observável. Teste: abra uma conversa nova, faça um pedido comum e veja se ela aparece. Se a resposta seria igual sem ela, apague.
@@ -355,6 +386,13 @@ Nos modelos atuais ele é adaptativo: o Claude decide quanto pensar, e o **esfor
 "Considere os casos em que o saldo é zero ou o mínimo está vazio e confira antes de entregar" ajuda mais que mandar seguir dez passos de pensamento.
 ## Erro comum
 Dar como amostra textos que outra pessoa escreveu, ou só um. A voz aprendida não será a sua.
+## Aprofundando: a mudança dos estilos
+:status Conferido em 24/12/2026 na central de ajuda. Os estilos personalizados viram skills, que chegam desligadas. Os prontos Conciso, Explicativo e Formal deixam de existir; o de aprendizado continua como skill. Um estilo migrado pode ser chamado digitando /nome-do-estilo-style. [oficial]
+Skills exigem a execução de código e criação de arquivos ligada. A área antes chamada Customize passou a se chamar Plugins.
+Sobre raciocínio, a documentação recomenda orientação geral ("pense com cuidado") em vez de um roteiro de passos escrito à mão: o caminho do próprio modelo costuma ser melhor. [oficial]
+## Vídeos desta aula
+!v Como criar uma Skill, sem código|https://www.youtube.com/watch?v=q6fiJqcSwKw
+!v Skill para textos do seu jeito|https://www.youtube.com/watch?v=7LMytzL2GYA
 ## Exercício
 A skill de voz está deixando um comunicado de segurança engraçado demais. O que ajustar?
 gab: Restringir na descrição quando usar (por exemplo, redes sociais) e acrescentar que avisos de segurança, cobranças e documentos formais ficam de fora.
