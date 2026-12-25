@@ -15,6 +15,12 @@ Olhe a pasta relatorios/ sem alterar nada. Diga quantos arquivos há, quais colu
 O ganho está em pedir a conferência junto: contar linhas antes e depois.
 ## Erro comum
 Pedir "organize essa pasta" e aprovar tudo. Trabalhe numa cópia e peça o plano antes.
+## Aprofundando: quem pode usar e onde
+:status Conferido em 25/12/2026 na documentação oficial. É preciso assinatura Pro, Max, Ultra, Team ou Enterprise, conta no Console ou um provedor de nuvem compatível; o plano gratuito não inclui o Claude Code. Requisitos: macOS 13 ou superior, Windows 10 (1809) ou superior, ou Linux recente, com 4 GB de memória e internet. [oficial]
+Para quem não usa terminal, o app de computador oferece a mesma ferramenta com interface gráfica, pela aba Code.
+## Vídeos desta aula
+!v Claude Code para iniciantes: instalar e usar do zero|https://www.youtube.com/watch?v=J4ruFY6L498
+!v Claude Code do zero ao primeiro projeto|https://www.youtube.com/watch?v=Vo5ePeM3C3U
 ## Exercício
 Como provar que a junção das planilhas está certa?
 gab: Comparar a quantidade de linhas e a soma das quantidades antes e depois, listar as linhas rejeitadas com o motivo e conferir algumas à mão.
@@ -52,6 +58,12 @@ claude --continue        # retoma a última conversa
 ```
 ## Erro comum
 Começar na pasta de documentos importantes, ou usar a opção que pula todas as permissões fora de um ambiente isolado.
+## Aprofundando: os modos e a ordem do Shift+Tab
+:status Conferido em 25/12/2026 na documentação oficial. Saindo do automático, o primeiro Shift+Tab vai para o **manual** (default), depois **aceitar edições** (acceptEdits), depois **plano**. A barra de status mostra o modo ativo. A partir da versão 2.1.283, o automático é o modo inicial no terminal e no VS Code. [oficial]
+No manual, só a leitura acontece sem perguntar. A opção que pula permissões (bypassPermissions) é para contêiner ou máquina virtual isolada.
+## Vídeos desta aula
+!v Instalação passo a passo, do terminal ao VS Code|https://www.youtube.com/watch?v=q9YFvjZu_uc
+!v Instalar no Windows em 5 minutos|https://www.youtube.com/watch?v=tOgAy-47s5c
 ## Exercício
 Que modo usar para entender um projeto que você não conhece?
 gab: O modo de plano: ele lê e explica sem editar.
@@ -83,6 +95,13 @@ Versão melhor, com comandos e o motivo de cada regra:
 :analogia É o bilhete na geladeira para quem vai cuidar da casa.
 ## Erro comum
 Um arquivo enorme com tudo. Regra que só vale às vezes vira skill; regra que precisa valer sempre vira hook.
+## Aprofundando: tamanho e conferência
+A documentação recomenda menos de 200 linhas por arquivo: quanto mais longo, mais contexto gasta e menos é seguido. Para saber se o arquivo foi carregado, rode /context e procure em "Memory files". [oficial]
+Além do CLAUDE.md há a memória automática, em que o próprio Claude anota o que aprendeu com as suas correções. Releia de vez em quando e apague o que estiver errado.
+CLAUDE.md orienta, não obriga. Proibição de verdade se faz com regra de permissão ou hook.
+## Vídeos desta aula
+!v Claude Code na prática, com o CLAUDE.md|https://www.youtube.com/watch?v=yDO21vewdes
+!v Como montar o CLAUDE.md (inglês)|https://www.youtube.com/watch?v=W02nkKEimzA
 ## Exercício
 Melhore a regra "cuidado com as planilhas".
 gab: "Nunca altere arquivos em dados/originais/; escreva os resultados em saida/. São a única cópia do histórico."
@@ -110,6 +129,12 @@ end_turn (terminou), tool_use (pede ferramenta), max_tokens (cortou), pause_turn
 400 pedido inválido, 401 chave, 429 limite (espere o retry-after), 529 sobrecarga (repita com espera).
 ## Erro comum
 Não olhar o stop_reason e gravar uma resposta cortada como se estivesse completa.
+## Aprofundando: anatomia de um pedido
+O pedido leva **model** (qual modelo), **max_tokens** (teto da resposta) e **messages** (a conversa até aqui, alternando user e assistant). As instruções gerais vão em **system**, separadas das mensagens.
+Como a API não guarda a conversa, cada nova pergunta reenvia o histórico, e a entrada fica mais cara a cada rodada. O cache de prompt reduz esse custo para o trecho repetido.
+## Vídeos desta aula
+!v O que é API e como funciona, para iniciantes|https://www.youtube.com/watch?v=7QexxywcQhk
+!v O que é e para que serve uma API|https://www.youtube.com/watch?v=QzKbM7bs69w
 ## Exercício
 A resposta veio pela metade e sem erro. O que verificar?
 gab: Se o stop_reason é max_tokens. Aumente o limite ou peça uma saída menor, e não grave o resultado incompleto.
@@ -159,6 +184,12 @@ except anthropic.APIStatusError as e:
 :status Nomes de modelo e parâmetros mudam. Confira a documentação no dia.
 ## Erro comum
 Ler content[0] direto: o primeiro bloco pode ser de raciocínio. Nos modelos 5.6, parâmetros antigos como temperature ou forçar uma ferramenta podem dar erro 400. Chave publicada no GitHub deve ser revogada na hora.
+## Aprofundando: o que o Sonnet 5.6 recusa
+:status Conferido em 25/12/2026 no guia de migração oficial. Dão erro 400 no Sonnet 5.6: temperature, top_p e top_k; tool_choice do tipo "any" ou "tool"; desligar o raciocínio ou definir budget_tokens; e terminar a lista de mensagens com uma resposta do assistant (prefill). O controle de profundidade é output_config.effort: low, medium (padrão), high, xhigh ou max. [oficial]
+Guarde também o request-id das respostas com erro: ajuda muito quando for pedir suporte.
+## Vídeos desta aula
+!v Conectar Python à API do Claude do zero|https://www.youtube.com/watch?v=JfxU4plMSH0
+!v Console, chave e primeira chamada (inglês)|https://www.youtube.com/watch?v=g9Ih_77rpxA
 ## Exercício
 Por que filtrar os blocos por tipo?
 gab: Porque a resposta é uma lista e pode trazer raciocínio ou pedido de ferramenta além do texto.
@@ -178,6 +209,13 @@ def custo(u, pe=2, ps=10, pl=0.10, pw=2.5):   # Sonnet 5.6
 Meça em 50 itens, divida por 50 e multiplique pelo total. Confira os preços na tabela: os do exemplo são de dezembro de 2026.
 ## Erro comum
 Escolher pelo preço por token sem contar as respostas erradas que alguém terá de refazer.
+## Aprofundando: cache, lote e o 429 que não passa
+:status Conferido em 25/12/2026 nas tabelas oficiais. No Sonnet 5.6, por milhão de tokens: entrada US$ 2, saída US$ 10, gravação de cache de 5 minutos US$ 2,50, de 1 hora US$ 4, leitura de cache US$ 0,10. O processamento em lote cobra 50% e entrega em até 24 horas. [oficial]
+Há dois tipos de 429. O de limite de taxa traz o cabeçalho retry-after: espere e repita. O de teto de gasto do mês não traz esse cabeçalho, e repetir não adianta até o acesso voltar.
+Além dos motivos de parada acima, existem stop_sequence e model_context_window_exceeded (a conversa encheu a janela). Trate os dois.
+## Vídeos desta aula
+!v Cache de prompt para gastar menos tokens (no Claude Code)|https://www.youtube.com/watch?v=VMBCpPyuz6E
+!v Preços da API do Claude (inglês)|https://www.youtube.com/watch?v=Y22NyEY7c3U
 ## Exercício
 50 itens custaram US$ 0,10. Quanto custam 20 mil?
 gab: US$ 0,002 por item, ou seja, US$ 40. Deixe margem para repetições e itens maiores.
