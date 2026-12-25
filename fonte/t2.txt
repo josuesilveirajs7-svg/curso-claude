@@ -181,7 +181,7 @@ doc: Compartilhar artifacts (central de ajuda)|https://support.claude.com/en/art
 @aula O que é um conector
 obj: Cruzar informações de apps diferentes sem autorizar mais do que precisa.
 ## Conceito
-Um {conector} permite ao Claude ler e, conforme a permissão, agir num serviço seu, como e-mail, agenda ou arquivos. Ficam em **Customize > Conectores** (em algumas versões, na área de plugins). No plano gratuito há limite de um conector personalizado.
+Um {conector} permite ao Claude ler e, conforme a permissão, agir num serviço seu, como e-mail, agenda ou arquivos. Ficam na área **Plugins** da barra lateral (em versões anteriores, **Customize > Conectores**). No plano gratuito há limite de um conector personalizado.
 ## Caso real
 >>> Preparar a manhã
 Veja minha agenda de hoje e os e-mails dos últimos 2 dias.
@@ -190,6 +190,12 @@ Não envie, não apague e não crie nada.
 <<<
 ## Erro comum
 Achar que ele viu tudo. Uma busca pode não trazer um e-mail antigo ou um arquivo com outro nome. Se a resposta for "não há", pergunte como ele procurou.
+## Aprofundando: o que ele enxerga e o que pode fazer
+:status Conferido em 24/12/2026 na central de ajuda. O Claude herda as suas permissões no serviço conectado: o que você não abre lá, o conector também não abre. Exceção a observar: conector personalizado com credencial compartilhada alcança tudo o que aquela credencial alcança. [oficial]
+Peça sempre a origem de cada item (remetente e data do e-mail, nome do arquivo). Sem origem, não há como separar o que ele leu do que ele deduziu.
+## Vídeos desta aula
+!v Claude com Google Drive, Gmail e Agenda|https://www.youtube.com/watch?v=7Jo0SAUB0CQ
+!v Como conectar o Google Drive no Claude|https://www.youtube.com/watch?v=-uYBGqS7Vvg
 ## Exercício
 Ele não encontrou uma proposta que você sabe que existe. O que fazer?
 gab: Informar nome aproximado, período, remetente ou pasta; conferir se o conector certo está ligado e na conta certa; pedir que liste os termos usados.
@@ -206,6 +212,13 @@ Um servidor de estoque poderia oferecer "consultar saldo" e "registrar saída". 
 O cliente pergunta quais ferramentas existem (tools/list) e chama uma delas com parâmetros (tools/call).
 ## Erro comum
 Supor que "usa MCP" quer dizer seguro. O padrão define a conversa, não a honestidade do servidor.
+## Aprofundando: transporte e as três peças
+Há dois transportes padrão. No **stdio**, o app inicia o servidor no próprio computador e conversa com ele por entrada e saída do sistema. No **Streamable HTTP**, o servidor fica na rede e cada mensagem vai por requisição HTTP. As mensagens seguem o formato JSON-RPC. [oficial]
+Na estrutura do MCP, o aplicativo de IA é o anfitrião (host) e cria um cliente para cada servidor. Ferramentas são funções que o modelo pode chamar, com aprovação do usuário; recursos são dados que se leem; prompts são modelos prontos.
+## Vídeos desta aula
+!v MCP, o "USB das IAs" (Dicionário do Programador)|https://www.youtube.com/watch?v=deprLB_y6Ho
+!v MCP explicado: como o Claude enxerga os seus dados|https://www.youtube.com/watch?v=AlefKNapbPQ
+!v MCP explicado de forma direta|https://www.youtube.com/watch?v=hsO63OTyeTc
 ## Exercício
 Desenhe três ferramentas para um estoque e diga quais alteram dados.
 gab: Exemplo: consultar saldo (lê), listar abaixo do mínimo (lê), registrar saída (altera, pede confirmação e guarda quem fez).
@@ -224,6 +237,12 @@ Para resumir e-mails, leitura basta. Deixar o envio liberado cria um caminho par
 - Ainda uso?
 ## Erro comum
 Aprovar no automático. Leia o destinatário e o conteúdo antes de confirmar. Para cortar o acesso, desconecte no Claude e revogue também no serviço.
+## Aprofundando: nomes das permissões e modo automático
+:status Conferido em 24/12/2026 na central de ajuda. As três opções aparecem como "Always allow", "Always ask" (antes "Needs approval") e "Blocked". No modo de aprovação automática para tarefas longas, ferramentas marcadas como "Always allow" não passam pela triagem de segurança, a não ser que o conector as declare destrutivas. [oficial]
+Há ainda o ataque em que a descrição de uma ferramenta, de um servidor mal-intencionado, traz ordens escondidas para o modelo. Por isso a primeira pergunta é sempre quem mantém o servidor.
+## Vídeos desta aula
+!v O que é injeção de prompt|https://www.youtube.com/watch?v=udn8i9Tfh1I
+!v Cuidados de segurança com servidores MCP|https://www.youtube.com/watch?v=U7TNxzI07C4
 ## Exercício
 Um conector de origem desconhecida promete "organizar seus arquivos". Você instala?
 gab: Não sem saber quem mantém, para onde vão os dados e quais permissões pede. Se testar, use conta e arquivos sem importância.
@@ -254,6 +273,13 @@ relatorio-semanal/
 ```
 ## Erro comum
 Colocar tudo no SKILL.md. Deixe o caminho principal ali e o detalhe nas referências. A orientação é ficar abaixo de 500 linhas.
+## Aprofundando: os três níveis de carregamento
+Primeiro, só nome e descrição ficam disponíveis. Se a tarefa combina, o Claude abre o SKILL.md. Os arquivos de referência e scripts são abertos apenas quando o passo pede. Assim dá para ter material extenso sem encher a conversa.
+No SKILL.md, diga quando abrir cada referência: "para casos de devolução parcial, leia referencias/devolucao.md". Arquivo que ninguém manda abrir costuma ficar esquecido.
+Skills exigem a execução de código ligada.
+## Vídeos desta aula
+!v Skills: o que são e como funcionam por dentro|https://www.youtube.com/watch?v=kFpRxLmpeFA
+!v O que é uma skill no Claude|https://www.youtube.com/watch?v=5KznJdeGmC8
 ## Exercício
 O que é melhor para "a lista de endereços das prateleiras": skill ou arquivo de projeto?
 gab: Arquivo de projeto: é dado consultado. Uma skill descreveria como fazer algo, como endereçar um item novo usando essa lista.
@@ -271,6 +297,12 @@ Leia o SKILL.md e os scripts. Procure acesso à internet, leitura de senhas ou c
 Escreva 5 pedidos que devem acionar e 5 parecidos que não devem.
 ## Erro comum
 Instalar muitas skills com descrições parecidas. Elas disputam o mesmo pedido e o resultado fica imprevisível.
+## Aprofundando: onde ficam no app
+:status Conferido em 24/12/2026 na central de ajuda. A área nova é **Plugins**, na barra lateral: "Add" e depois "Upload plugin" para enviar o .zip. Quem ainda vê **Customize** usa Customize > Skills e o botão +. Em Team e Enterprise, o proprietário pode desligar a criação de skills. [oficial]
+Skill de terceiros roda com o que a sua conversa tem à mão, inclusive arquivos e conectores ligados. Instale como instalaria um programa: origem conhecida e conteúdo lido.
+## Vídeos desta aula
+!v Skills: o que são e como criar a primeira|https://www.youtube.com/watch?v=_jXv79iSb3g
+!v Usar e criar Skills, SKILL.md explicado (inglês)|https://www.youtube.com/watch?v=0x3CIkFa6Jw
 ## Exercício
 Sua skill de relatório dispara quando alguém pede um e-mail. O que ajustar?
 gab: A descrição: dizer a entrada e a saída específicas e quando não usar.
@@ -279,7 +311,7 @@ ex: Peça um Excel e confira fórmulas e totais.
 @aula Criar a sua primeira skill
 obj: Criar uma skill curta a partir de erros reais e testá-la.
 ## Conceito
-Faça a tarefa sem skill, anote o que sai errado e escreva só o que corrige isso. A descrição é o gatilho: o que faz e quando usar. O limite é de 1.024 caracteres, mas curta e direta funciona melhor. Em guias antigos aparece 200.
+Faça a tarefa sem skill, anote o que sai errado e escreva só o que corrige isso. A descrição é o gatilho: o que faz e quando usar. O limite é de 1.024 caracteres, mas curta e direta funciona melhor.
 ## Caso real
 ```
 ---
@@ -293,11 +325,17 @@ description: Confere pedido de compra contra itens recebidos e lista diferenças
 4. Item só de um lado também é diferença.
 5. Não conclua "tudo certo" com dúvida em aberto.
 ```
-Para usar no app, compacte a pasta em .zip, com o mesmo nome da skill, e envie na área de skills.
+Para usar no app, compacte a pasta em .zip, com o mesmo nome da skill, e envie pela área de plugins (ou de skills, na versão anterior).
 ## O que vira script
 Somar, comparar e validar formato. Julgamento fica em texto.
 ## Erro comum
 Testar apenas o exemplo perfeito. Teste nota parcial, código repetido e descrição diferente.
+## Aprofundando: os campos obrigatórios
+O arquivo começa com um cabeçalho com dois campos obrigatórios: **name** (até 64 caracteres) e **description** (até 1.024). No .zip, a pasta da skill é a raiz, não uma pasta dentro de outra. [oficial]
+Escreva a descrição em terceira pessoa, com as palavras que você realmente usa ao pedir. Se depois do teste ela não disparar, acrescente essas palavras; se disparar demais, diga quando não usar.
+## Vídeos desta aula
+!v Como criar Skills no Claude|https://www.youtube.com/watch?v=RzsdGSpf-IQ
+!v Criar skills do zero, na prática|https://www.youtube.com/watch?v=eEQLcTr8P74
 ## Exercício
 Reescreva a descrição "ajuda com estoque" para uma skill de contagem.
 gab: Exemplo: "Compara a contagem física com o saldo do sistema e lista divergências. Use quando o usuário enviar uma contagem ou pedir conferência de inventário."
