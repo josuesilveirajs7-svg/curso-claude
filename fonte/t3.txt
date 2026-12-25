@@ -460,6 +460,13 @@ Aviso diário de itens abaixo do mínimo: a regra é fixa, um script resolve. De
 - O erro é percebido e desfeito?
 ## Erro comum
 Usar agente onde uma fórmula resolve, só porque parece mais moderno.
+## Aprofundando: desenhos que não precisam de agente
+O texto da Anthropic sobre agentes descreve padrões com passos definidos por você: encadear chamadas (uma prepara para a outra), rotear (classificar e mandar para o caminho certo), rodar em paralelo, e um modelo que revisa o que outro fez. Vale tentar esses antes de dar ao modelo o controle do caminho.
+Quando usar agente, dê a ele como conferir o próprio resultado (um teste, uma soma que precisa fechar) e um ponto claro de parada.
+## Vídeos desta aula
+!v Do fluxo ao agente: quando deixar a IA decidir os passos|https://www.youtube.com/watch?v=ra5tLNTlvDk
+!v Diferença entre fluxos e agentes|https://www.youtube.com/watch?v=JISZ3_-TWDI
+!v Agentes de IA (Dicionário do Programador)|https://www.youtube.com/watch?v=wxD8MaD0xXk
 ## Exercício
 Gerar o mesmo relatório toda sexta é caso de agente?
 gab: Em geral não. Os passos são fixos; no máximo, um passo de IA para redigir o comentário.
@@ -501,6 +508,12 @@ asyncio.run(main())
 allowed_tools libera sem perguntar; para proibir, use disallowed_tools. Deixe o agente numa pasta com cópia dos dados.
 ## Erro comum
 Confiar no texto "nunca altere" do system prompt. Proibição de verdade vem das permissões e do isolamento.
+## Aprofundando: tetos e proibições
+:status Conferido em 25/12/2026 na documentação oficial. **max_turns** limita as rodadas e **max_budget_usd** limita o gasto estimado (zero é recusado na partida). **disallowed_tools** bloqueia as ferramentas listadas, seja qual for a outra configuração; **allowed_tools** só aprova de antemão. [oficial]
+Trate os dois tetos como cinto de segurança: registre quando um deles for atingido, porque a tarefa pode ter ficado pela metade.
+## Vídeos desta aula
+!v Criar um agente do zero com o Claude Agent SDK|https://www.youtube.com/watch?v=lHo982IwvZo
+!v Claude Agent SDK em Python (inglês)|https://www.youtube.com/watch?v=9NL-y-tzZOQ
 ## Exercício
 Como garantir que o analista não grave nada?
 gab: Proibir as ferramentas de escrita e terminal, dar acesso só a uma cópia, de preferência somente leitura, e testar pedindo que grave.
@@ -519,6 +532,14 @@ for caso in casos:
 Inclua item inexistente, dado contraditório, arquivo com instrução maliciosa e um caso em que o certo é parar e perguntar. Confira o estado final por código.
 ## Erro comum
 Testar uma vez, ver funcionar e ligar no automático.
+## Aprofundando: o vocabulário da avaliação
+:status Conferido em 25/12/2026 em artigo da Anthropic. **Tarefa** é um caso com entrada e critério de sucesso. **Tentativa** é cada execução dela. **Corretor** é a lógica que dá a nota. A **transcrição** guarda tudo o que aconteceu. [oficial]
+Há três tipos de corretor: por código, por modelo e por pessoa. Use código sempre que o resultado puder ser conferido, e confira o estado final, não a frase em que o agente diz que terminou.
+Todo erro que aparecer no uso real vira um caso novo no conjunto.
+## Vídeos desta aula
+!v Evals para agentes de IA|https://www.youtube.com/watch?v=yhK3NnZYsAU
+!v Testar agentes quando a resposta varia (inglês)|https://www.youtube.com/watch?v=qhKpQoz_fu4
+!v Avaliações na ferramenta n8n|https://www.youtube.com/watch?v=3XsX7xeDAqE
 ## Exercício
 Um caso acerta 4 de 5 vezes. Pode ir para produção?
 gab: Depende do dano do quinto. Se grava saldo, não sem verificação e aprovação; se só sugere um texto revisado por você, talvez.
@@ -543,6 +564,13 @@ Um servidor oferece **ferramentas** (ações), **recursos** (dados) e **prompts*
 Valide tudo no servidor, devolva pouco e legível, marque o que é destrutivo. Remoto precisa de login por usuário, limite de uso e registro.
 ## Erro comum
 Oferecer "executar SQL livre". O modelo vira dono do banco, e um texto malicioso também.
+## Aprofundando: desenhar por tarefa, não por endpoint
+Não espelhe cada função do seu sistema em uma ferramenta. Entregue a resposta pronta: em vez de três chamadas (buscar item, buscar saldo, buscar mínimo), uma listar_abaixo_do_minimo já com a regra de negócio dentro.
+Na descrição, diga quando usar e quando não usar. Marque se a ferramenta só lê ou se altera.
+Mensagem de erro também é interface: "código não encontrado, confira com consultar_saldo" ensina o próximo passo.
+## Vídeos desta aula
+!v Ligar o sistema da empresa ao Claude com MCP|https://www.youtube.com/watch?v=NLJ4ruFpUKs
+!v O que é MCP: ferramentas, recursos e prática|https://www.youtube.com/watch?v=T_Ud0cGdRPk
 ## Exercício
 Qual a diferença entre consultar_saldo e uma ferramenta "consultar_banco(sql)"?
 gab: A primeira tem intenção e limites claros; a segunda permite ler ou destruir qualquer coisa que o acesso alcance.
@@ -603,6 +631,13 @@ if __name__ == "__main__":
 ```
 ## Erro comum
 Usar print para depurar em stdio: corrompe o protocolo. Escreva em stderr.
+## Aprofundando: versão 1, versão 2 e o FastMCP
+:status Conferido em 25/12/2026 na documentação do SDK. Na versão 2 a classe FastMCP do SDK passou a se chamar **MCPServer** e o caminho antigo de importação foi removido: tutorial antigo falha com "No module named mcp.server.fastmcp". Existe ainda um projeto separado, instalado como fastmcp, que não é a mesma coisa. [oficial]
+Ao seguir um vídeo antigo, troque a linha de importação e a criação do servidor, ou instale a versão 1 de propósito, num ambiente só para estudo.
+## Vídeos desta aula
+!v Servidor MCP em Python com o SDK novo, v2 (inglês)|https://www.youtube.com/watch?v=zX3pMXmRaPE
+!v Servidor MCP em Python (usa o SDK antigo)|https://www.youtube.com/watch?v=GpY41sPt5hA
+!v MCP ligado a um banco (usa o SDK antigo)|https://www.youtube.com/watch?v=KdTlNTinONM
 ## Exercício
 Por que o UPDATE tem "and qtd >= ?"?
 gab: Para não deixar saldo negativo, conferindo e baixando na mesma operação.
@@ -629,6 +664,13 @@ No app, servidor local entra pelo app de computador; remoto, como conector perso
 Função sozinha; Inspector com entrada inválida; 10 pedidos reais para ver se o Claude escolhe a ferramenta certa; acesso sem credencial e com texto malicioso nos dados.
 ## Erro comum
 Guardar segredo no .mcp.json, que vai para o repositório.
+## Aprofundando: requisitos e aprovação
+:status Conferido em 25/12/2026 nas documentações oficiais. O MCP Inspector atual pede **Node.js** recente: use 22.23.4, 24.22.1, 26.12.1 ou superior. Além da tela no navegador, ele tem o modo de linha de comando, com a opção --cli, bom para repetir testes. [oficial]
+No Claude Code, o servidor gravado no .mcp.json do projeto pode pedir uma aprovação na primeira vez. Se você recusou e mudou de ideia, rode claude mcp reset-project-choices. Senha vai em variável de ambiente, nunca escrita no arquivo.
+## Vídeos desta aula
+!v Conectar um servidor MCP e provar que funciona|https://www.youtube.com/watch?v=_uIKSNDJr0I
+!v Instalar o primeiro servidor MCP|https://www.youtube.com/watch?v=qU2fitCfpzE
+!v MCP Inspector na prática (inglês)|https://www.youtube.com/watch?v=5-TcYZ4kWfU
 ## Exercício
 O Claude chama a ferramenta errada. O que olhar primeiro?
 gab: Nomes e descrições: se duas parecem servir para o mesmo, deixe clara a fronteira.
